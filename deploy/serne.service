@@ -1,0 +1,17 @@
+# /etc/systemd/system/serne.service
+# Ativar: sudo systemctl daemon-reload && sudo systemctl enable --now serne
+# Logs:   sudo journalctl -u serne -f
+
+[Unit]
+Description=Serne.ai (Gunicorn + Django)
+After=network.target
+
+[Service]
+User=ubuntu
+Group=www-data
+WorkingDirectory=/srv/serne
+ExecStart=/srv/serne/.venv/bin/gunicorn -c deploy/gunicorn.conf.py config.wsgi:application
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

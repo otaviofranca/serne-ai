@@ -1,0 +1,7 @@
+Django>=5.1,<5.2
+python-dotenv>=1.0
+dj-database-url>=2.2
+psycopg[binary]>=3.2
+Pillow>=10.4
+pymupdf>=1.24
+gunicorn>=23.0; sys_platform != "win32"

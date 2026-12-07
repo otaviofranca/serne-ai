@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Resumos{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Meus resumos</h1>
+<div class="card shadow-sm">
+  <ul class="list-group list-group-flush">
+    {% for s in summaries %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+          <span class="badge {% if s.kind == 'multi' %}text-bg-success{% else %}text-bg-primary{% endif %} me-2">{{ s.get_kind_display }}</span>
+          <a href="{% url 'summaries:detail' s.pk %}">{{ s.documents.all|join:", "|truncatechars:80 }}</a>
+        </div>
+        <span class="text-muted small text-nowrap ms-2">{{ s.created_at|date:"d/m/Y H:i" }}</span>
+      </li>
+    {% empty %}
+      <li class="list-group-item text-muted py-4 text-center">
+        Nenhum resumo ainda. Abra um <a href="{% url 'documents:list' %}">documento</a> para gerar o primeiro.
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

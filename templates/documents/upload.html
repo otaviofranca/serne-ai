@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Enviar PDF{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-1">Enviar PDF</h1>
+        <p class="text-muted small mb-4">Apenas arquivos .pdf de até 50 MB.</p>
+        <form method="post" enctype="multipart/form-data" data-loading="Enviando...">
+          {% csrf_token %}
+          {% include "partials/form.html" %}
+          <button class="btn btn-primary">Enviar</button>
+          <a class="btn btn-link" href="{% url 'documents:list' %}">Cancelar</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

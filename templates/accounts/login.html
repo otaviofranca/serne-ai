@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Entrar{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-4">Entrar</h1>
+        <form method="post">
+          {% csrf_token %}
+          {% include "partials/form.html" %}
+          <input type="hidden" name="next" value="{{ next }}">
+          <button class="btn btn-primary w-100">Entrar</button>
+        </form>
+        <p class="mt-3 mb-0 text-center small">
+          Não tem conta? <a href="{% url 'accounts:register' %}">Cadastre-se</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

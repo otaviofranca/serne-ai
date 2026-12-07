@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ doc.original_name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="h4 mb-1">{{ doc.original_name }}</h1>
+    <div class="text-muted small">
+      {{ doc.page_count }} página(s) · {{ doc.size|filesizeformat }} · enviado em {{ doc.uploaded_at|date:"d/m/Y H:i" }}
+    </div>
+  </div>
+  <div class="d-flex gap-2">
+    {% if doc.has_text %}
+      <form method="post" action="{% url 'summaries:create_single' doc.pk %}" data-loading="Gerando resumo...">
+        {% csrf_token %}
+        <button class="btn btn-success">Gerar resumo</button>
+      </form>
+    {% endif %}
+    <a class="btn btn-outline-secondary" href="{% url 'documents:file' doc.pk %}?download=1">Baixar</a>
+    <form method="post" action="{% url 'documents:delete' doc.pk %}"
+          onsubmit="return confirm('Excluir este documento?');">
+      {% csrf_token %}
+      <button class="btn btn-outline-danger">Excluir</button>
+    </form>
+  </div>
+</div>
+
+{% if not doc.has_text %}
+  <div class="alert alert-warning">Este PDF não tem texto extraível (provavelmente é escaneado) e não pode ser resumido.</div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <iframe src="{% url 'documents:file' doc.pk %}" class="pdf-viewer" title="Visualização do PDF"></iframe>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">Resumos deste documento</div>
+      <ul class="list-group list-group-flush">
+        {% for s in summaries %}
+          <li class="list-group-item">
+            <a href="{% url 'summaries:detail' s.pk %}">{{ s.get_kind_display }} #{{ s.pk }}</a>
+            <div class="text-muted small">{{ s.created_at|date:"d/m/Y H:i" }} · {{ s.duration_s|floatformat:1 }} s</div>
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">Nenhum resumo ainda.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

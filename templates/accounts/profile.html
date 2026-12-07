@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Meu perfil{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center gap-3 mb-4">
+          {% if user.avatar %}
+            <img src="{{ user.avatar.url }}" class="avatar-lg" alt="Foto de perfil">
+          {% endif %}
+          <div>
+            <h1 class="h4 mb-0">{{ user.full_name }}</h1>
+            <div class="text-muted small">@{{ user.username }} · membro desde {{ user.date_joined|date:"d/m/Y" }}</div>
+          </div>
+        </div>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          {% include "partials/form.html" %}
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary">Salvar</button>
+            <a class="btn btn-outline-secondary" href="{% url 'accounts:password_change' %}">Alterar senha</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

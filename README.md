@@ -1,0 +1,179 @@
+# Serne.ai
+
+Trabalho final de TPCA. É uma aplicação web onde o usuário envia PDFs e gera resumos com IA (Google Gemini), tanto de um arquivo só quanto de vários arquivos juntos (resumo integrado). A aplicação roda numa EC2 da AWS dentro de uma VPC criada para o projeto.
+
+As tarefas e quem está fazendo cada uma ficam no [board do projeto](https://github.com/users/otaviofranca/projects/8).
+
+## Funcionalidades
+
+- Cadastro e login (nome completo, username, e-mail e senha; foto e descrição são opcionais)
+- Edição de perfil e troca de senha
+- Upload de PDF de até 50 MB (o sistema confere se é PDF mesmo, não só a extensão)
+- Lista dos PDFs do usuário, com seleção de um ou vários
+- Resumo de um PDF
+- Resumo integrado de vários PDFs
+- Dashboard com os documentos e resumos mais recentes
+- Cada usuário só vê os próprios arquivos
+
+## Tecnologias
+
+- Python 3.12 e Django 5.1
+- Templates do Django com Bootstrap 5
+- SQLite no desenvolvimento e PostgreSQL em produção
+- PyMuPDF para tirar o texto dos PDFs
+- Google Gemini para gerar os resumos
+- Nginx e Gunicorn na EC2 (Ubuntu)
+
+## Organização das pastas
+
+```
+config/       configurações do Django
+accounts/     usuário, cadastro, login e perfil
+core/         dashboard
+documents/    upload e listagem dos PDFs
+summaries/    resumos e integração com o Gemini (llm_service.py)
+deploy/       arquivos de configuração do Nginx, Gunicorn e systemd
+templates/    páginas HTML
+static/       CSS e JS
+```
+
+Os PDFs enviados ficam na pasta `private_storage/`, que não tem acesso público. As fotos de perfil ficam em `media/`. As duas pastas são criadas sozinhas e não vão para o Git.
+
+## Como rodar localmente
+
+Precisa ter Python 3.12 (ou mais novo) e Git.
+
+```bash
+git clone https://github.com/otaviofranca/serne-ai.git
+cd serne-ai
+
+python -m venv .venv
+# no Windows (PowerShell):
+.venv\Scripts\Activate.ps1
+# no Linux/Mac:
+source .venv/bin/activate
+
+pip install -r requirements.txt
+
+cp .env.example .env    # no Windows: copy .env.example .env
+
+python manage.py migrate
+python manage.py createsuperuser   # opcional, só pra entrar no /admin
+python manage.py runserver
+```
+
+Depois é só abrir http://127.0.0.1:8000.
+
+Com `LLM_PROVIDER=mock` no `.env` o sistema funciona sem chave de API. Ele devolve um texto fixo no lugar do resumo, o que serve para testar as telas. Para usar o Gemini de verdade, coloque `LLM_PROVIDER=gemini`, a chave em `LLM_API_KEY` e o modelo em `LLM_MODEL`. O `.env` nunca deve ir para o Git.
+
+Para rodar os testes:
+
+```bash
+python manage.py test
+```
+
+## Deploy na AWS
+
+> TODO: completar com os valores reais e os prints do console.
+
+### 1. VPC
+
+| Recurso | Configuração |
+|---|---|
+| VPC | `serne-vpc`, CIDR `10.0.0.0/16` |
+| Subnet pública | `10.0.1.0/24`, com IP público automático, onde fica a EC2 |
+| Subnet privada | `10.0.2.0/24`, sem saída para a internet, reservada para o banco |
+| Internet Gateway | `serne-igw`, ligado à VPC |
+| Tabela de rotas pública | `0.0.0.0/0` apontando para o `serne-igw`, associada à subnet pública |
+| Tabela de rotas privada | só a rota local `10.0.0.0/16`, associada à subnet privada |
+
+### 2. Security Groups
+
+`sg-app` (EC2):
+
+| Tipo | Porta | Origem/Destino | Para quê |
+|---|---|---|---|
+| Entrada | 80 | 0.0.0.0/0 | HTTP |
+| Entrada | 443 | 0.0.0.0/0 | HTTPS |
+| Entrada | 22 | IP de quem administra (/32) | SSH |
+| Saída | 443 | 0.0.0.0/0 | API do Gemini e instalação de pacotes |
+| Saída | 80 | 0.0.0.0/0 | apt |
+| Saída | 5432 | `sg-db` | banco (só se usar RDS) |
+
+`sg-db` (RDS, opcional): entrada na 5432 só a partir do `sg-app`.
+
+### 3. EC2
+
+- Ubuntu 24.04, `t3.small` (ou `t3.micro` com swap), na subnet pública, usando o `sg-app`
+- Associar um Elastic IP para o endereço não mudar
+
+Na instância:
+
+```bash
+ssh -i chave.pem ubuntu@<IP-ELASTICO>
+
+sudo apt update && sudo apt install -y python3-venv python3-pip nginx git
+sudo mkdir -p /srv/serne && sudo chown ubuntu:www-data /srv/serne
+git clone <URL-DO-REPOSITORIO> /srv/serne
+cd /srv/serne
+
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+cp .env.example .env
+nano .env   # DEBUG=False, ALLOWED_HOSTS com o IP, SECRET_KEY nova, dados do Gemini
+
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py collectstatic --noinput
+
+sudo cp deploy/serne.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now serne
+
+sudo cp deploy/nginx.conf /etc/nginx/sites-available/serne
+sudo ln -s /etc/nginx/sites-available/serne /etc/nginx/sites-enabled/
+sudo rm -f /etc/nginx/sites-enabled/default
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+A aplicação fica em `http://<IP-ELASTICO>`.
+
+Para atualizar depois de mudanças na `main`:
+
+```bash
+cd /srv/serne && git pull
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py collectstatic --noinput
+sudo systemctl restart serne
+```
+
+Se der erro, os logs ficam em `sudo journalctl -u serne -f` e `sudo tail -f /var/log/nginx/error.log`.
+
+## Como contribuir
+
+Cada tarefa do board tem um ID (ex.: `IA-01`). O fluxo é:
+
+```bash
+git checkout main
+git pull
+git checkout -b feature/IA-01-gemini
+# fazer a tarefa
+python manage.py test
+git add .
+git commit -m "IA-01: integração com o Gemini"
+git push -u origin feature/IA-01-gemini
+# abrir o PR no GitHub e pedir revisão de outra pessoa do grupo
+```
+
+- Nada vai direto pra `main`, tudo passa por PR revisado por outra pessoa.
+- Antes de abrir o PR, rodar os testes. Eles usam o mock, então não gastam a cota do Gemini.
+- Chave de API só no `.env`. Se vazar no GitHub, apagar a chave no AI Studio e criar outra.
+- Ao abrir o PR, mover o cartão pra coluna certa no board e colocar `Closes #N` na descrição pra fechar a issue junto.
+
+## Equipe
+
+| Nome | Parte |
+|---|---|
+| Otávio ([@otaviofranca](https://github.com/otaviofranca)) | Identidade visual, layout base, landing page, login/cadastro e páginas de erro |
+| João ([@JoaoMBarros](https://github.com/JoaoMBarros)) | Integração com o Gemini e telas de documentos e resumos |
+| Cielio ([@Cieliocas](https://github.com/Cieliocas)) | AWS, deploy, dashboard e perfil |
