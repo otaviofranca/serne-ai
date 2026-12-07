@@ -19,7 +19,7 @@ As tarefas e quem está fazendo cada uma ficam no [board do projeto](https://git
 
 - Python 3.12 e Django 5.1
 - Templates do Django com Bootstrap 5
-- SQLite no desenvolvimento e PostgreSQL em produção
+- SQLite como banco (no PC e na EC2). O código já aceita PostgreSQL pelo `DATABASE_URL`, se um dia precisar
 - PyMuPDF para tirar o texto dos PDFs
 - Google Gemini para gerar os resumos
 - Nginx e Gunicorn na EC2 (Ubuntu)
@@ -82,7 +82,7 @@ python manage.py test
 |---|---|
 | VPC | `serne-vpc`, CIDR `10.0.0.0/16` |
 | Subnet pública | `10.0.1.0/24`, com IP público automático, onde fica a EC2 |
-| Subnet privada | `10.0.2.0/24`, sem saída para a internet, reservada para o banco |
+| Subnet privada | `10.0.2.0/24`, sem saída para a internet, reservada para um banco separado (RDS) no futuro |
 | Internet Gateway | `serne-igw`, ligado à VPC |
 | Tabela de rotas pública | `0.0.0.0/0` apontando para o `serne-igw`, associada à subnet pública |
 | Tabela de rotas privada | só a rota local `10.0.0.0/16`, associada à subnet privada |
