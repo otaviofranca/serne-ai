@@ -114,7 +114,7 @@ class SummaryFlowTests(TempStorageMixin, TestCase):
     @override_settings(
         LLM_PROVIDER="gemini",
         LLM_API_KEY="test-api-key",
-        LLM_MODEL="gemini-2.5-flash",
+        LLM_MODEL="gemini-3.5-flash-lite",
         LLM_TIMEOUT=17,
     )
     def test_gemini_provider_summarizes_single_and_multiple_documents(self):
@@ -136,8 +136,8 @@ class SummaryFlowTests(TempStorageMixin, TestCase):
             self.assertEqual(client_call.kwargs["http_options"], {"timeout": 17_000})
         self.assertEqual(single.content, "Resumo individual")
         self.assertEqual(multi.content, "Resumo integrado")
-        self.assertEqual(single.model, "gemini-2.5-flash")
-        self.assertEqual(multi.model, "gemini-2.5-flash")
+        self.assertEqual(single.model, "gemini-3.5-flash-lite")
+        self.assertEqual(multi.model, "gemini-3.5-flash-lite")
         calls = client.models.generate_content.call_args_list
         self.assertEqual(len(calls), 2)
         self.assertEqual(calls[0].kwargs["contents"], llm_service.SINGLE_PROMPT.format(
@@ -146,7 +146,7 @@ class SummaryFlowTests(TempStorageMixin, TestCase):
         self.assertEqual(calls[0].kwargs["config"], {
             "system_instruction": llm_service.SYSTEM_PROMPT,
         })
-        self.assertEqual(calls[1].kwargs["model"], "gemini-2.5-flash")
+        self.assertEqual(calls[1].kwargs["model"], "gemini-3.5-flash-lite")
 
     @override_settings(LLM_PROVIDER="gemini", LLM_API_KEY="", LLM_MODEL="")
     def test_gemini_provider_requires_private_configuration(self):
@@ -162,7 +162,7 @@ class SummaryFlowTests(TempStorageMixin, TestCase):
     @override_settings(
         LLM_PROVIDER="gemini",
         LLM_API_KEY="test-api-key",
-        LLM_MODEL="gemini-2.5-flash",
+        LLM_MODEL="gemini-3.5-flash-lite",
     )
     def test_invalid_api_key_returns_safe_error_and_redacts_logs(self):
         with patch("google.genai.Client") as client_class:
@@ -182,7 +182,7 @@ class SummaryFlowTests(TempStorageMixin, TestCase):
     @override_settings(
         LLM_PROVIDER="gemini",
         LLM_API_KEY="test-api-key",
-        LLM_MODEL="gemini-2.5-flash",
+        LLM_MODEL="gemini-3.5-flash-lite",
     )
     def test_quota_error_returns_safe_message(self):
         with patch("google.genai.Client") as client_class:
@@ -200,7 +200,7 @@ class SummaryFlowTests(TempStorageMixin, TestCase):
     @override_settings(
         LLM_PROVIDER="gemini",
         LLM_API_KEY="test-api-key",
-        LLM_MODEL="gemini-2.5-flash",
+        LLM_MODEL="gemini-3.5-flash-lite",
     )
     def test_timeout_returns_safe_message(self):
         with patch("google.genai.Client") as client_class:
@@ -217,7 +217,7 @@ class SummaryFlowTests(TempStorageMixin, TestCase):
     @override_settings(
         LLM_PROVIDER="gemini",
         LLM_API_KEY="test-api-key",
-        LLM_MODEL="gemini-2.5-flash",
+        LLM_MODEL="gemini-3.5-flash-lite",
     )
     def test_server_error_is_retried_only_once(self):
         server_error = genai_errors.ServerError(
@@ -242,7 +242,7 @@ class SummaryFlowTests(TempStorageMixin, TestCase):
     @override_settings(
         LLM_PROVIDER="gemini",
         LLM_API_KEY="test-api-key",
-        LLM_MODEL="gemini-2.5-flash",
+        LLM_MODEL="gemini-3.5-flash-lite",
     )
     def test_safety_block_and_empty_response_are_safe(self):
         with patch("google.genai.Client") as client_class:
