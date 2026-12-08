@@ -8,7 +8,13 @@ from core.forms import BootstrapFormMixin
 class DocumentUploadForm(BootstrapFormMixin, forms.Form):
     file = forms.FileField(
         label="Arquivo PDF",
-        widget=forms.ClearableFileInput(attrs={"accept": "application/pdf,.pdf"}),
+        widget=forms.ClearableFileInput(
+            attrs={
+                "accept": "application/pdf,.pdf",
+                "class": "upload-file-input",
+                "data-max-size": settings.MAX_PDF_UPLOAD_SIZE,
+            }
+        ),
     )
 
     def clean_file(self):

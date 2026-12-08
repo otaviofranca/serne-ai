@@ -1,22 +1,91 @@
 {% extends "base.html" %}
 {% block title %}Resumos{% endblock %}
 {% block content %}
-<h1 class="h3 mb-3">Meus resumos</h1>
-<div class="card shadow-sm">
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+  <h1 class="h3 mb-0">Meus resumos</h1>
+  <form method="get" action="{% url 'summaries:list' %}" class="d-flex flex-wrap align-items-end gap-2">
+    <div>
+      <label class="form-label mb-1" for="summary-kind">Tipo de resumo</label>
+      <select class="form-select" id="summary-kind" name="kind">
+        <option value="" {% if not kind_filter %}selected{% endif %}>Todos</option>
+        <option value="single" {% if kind_filter == 'single' %}selected{% endif %}>Individual</option>
+        <option value="multi" {% if kind_filter == 'multi' %}selected{% endif %}>Integrado</option>
+      </select>
+    </div>
+    <button class="btn btn-outline-primary" type="submit">Filtrar</button>
+  </form>
+</div>
+
+{% if summaries %}
+<div class="card card-serne">
   <ul class="list-group list-group-flush">
     {% for s in summaries %}
-      <li class="list-group-item d-flex justify-content-between align-items-center">
-        <div>
-          <span class="badge {% if s.kind == 'multi' %}text-bg-success{% else %}text-bg-primary{% endif %} me-2">{{ s.get_kind_display }}</span>
-          <a href="{% url 'summaries:detail' s.pk %}">{{ s.documents.all|join:", "|truncatechars:80 }}</a>
+      <li class="list-group-item p-3">
+        <div class="d-flex flex-column flex-lg-row justify-content-between gap-2">
+          <div class="flex-grow-1">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span class="badge {% if s.kind == 'multi' %}text-bg-success{% else %}text-bg-primary{% endif %}">{{ s.get_kind_display }}</span>
+              <a class="fw-semibold" href="{% url 'summaries:detail' s.pk %}">Resumo #{{ s.pk }}</a>
+              <span class="text-muted small">{{ s.created_at|date:"d/m/Y H:i" }}</span>
+            </div>
+            <div class="small mt-2">
+              <span class="fw-semibold">Documentos:</span>
+              {% for document in s.documents.all %}
+                {% if not forloop.first %}<span class="text-muted"> · </span>{% endif %}
+                <a href="{% url 'documents:detail' document.pk %}">{{ document.original_name }}</a>
+              {% empty %}
+                <span class="text-muted">Nenhum documento associado.</span>
+              {% endfor %}
+            </div>
+            <div class="text-muted small mt-1">
+              {{ s.duration_s|floatformat:1 }} s · {{ s.model_name }}
+            </div>
+            <p class="small text-muted mt-2 mb-0">{{ s.preview|truncatechars:320|linebreaksbr }}</p>
+          </div>
         </div>
-        <span class="text-muted small text-nowrap ms-2">{{ s.created_at|date:"d/m/Y H:i" }}</span>
       </li>
     {% empty %}
-      <li class="list-group-item text-muted py-4 text-center">
-        Nenhum resumo ainda. Abra um <a href="{% url 'documents:list' %}">documento</a> para gerar o primeiro.
-      </li>
     {% endfor %}
   </ul>
 </div>
+{% elif kind_filter %}
+  <div class="empty-state">
+    <div class="empty-state-icon"><i class="bi bi-funnel" aria-hidden="true"></i></div>
+    <h2>Nenhum resumo encontrado para este tipo</h2>
+    <a class="btn btn-outline-primary" href="{% url 'summaries:list' %}">Ver todos os resumos</a>
+  </div>
+{% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon"><i class="bi bi-journal-text" aria-hidden="true"></i></div>
+    <h2>Nenhum resumo ainda</h2>
+    <p>Abra um documento para gerar o primeiro resumo.</p>
+    <a class="btn btn-primary" href="{% url 'documents:list' %}">Ver documentos</a>
+  </div>
+{% endif %}
+
+{% if page_obj.paginator.num_pages > 1 %}
+  <nav class="mt-3" aria-label="Paginação dos resumos">
+    <ul class="pagination justify-content-center align-items-center gap-2">
+      <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+        {% if page_obj.has_previous %}
+          <a class="page-link" href="{% url 'summaries:list' %}?{% if kind_filter %}kind={{ kind_filter|urlencode }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" aria-label="Página anterior">
+            <i class="bi bi-chevron-left" aria-hidden="true"></i> Anterior
+          </a>
+        {% else %}
+          <span class="page-link"><i class="bi bi-chevron-left" aria-hidden="true"></i> Anterior</span>
+        {% endif %}
+      </li>
+      <li class="small text-muted" aria-current="page">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</li>
+      <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+        {% if page_obj.has_next %}
+          <a class="page-link" href="{% url 'summaries:list' %}?{% if kind_filter %}kind={{ kind_filter|urlencode }}&amp;{% endif %}page={{ page_obj.next_page_number }}" aria-label="Próxima página">
+            Próxima <i class="bi bi-chevron-right" aria-hidden="true"></i>
+          </a>
+        {% else %}
+          <span class="page-link">Próxima <i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+        {% endif %}
+      </li>
+    </ul>
+  </nav>
+{% endif %}
 {% endblock %}

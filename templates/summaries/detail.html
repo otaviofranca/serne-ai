@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load resumo %}
 {% block title %}{{ summary }}{% endblock %}
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
@@ -9,11 +10,19 @@
       gerado em {{ summary.duration_s|floatformat:1 }} s
     </div>
   </div>
-  <form method="post" action="{% url 'summaries:delete' summary.pk %}"
-        onsubmit="return confirm('Excluir este resumo?');">
-    {% csrf_token %}
-    <button class="btn btn-outline-danger btn-sm">Excluir</button>
-  </form>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <button class="btn btn-outline-primary btn-sm" type="button" data-copy-summary>
+      <i class="bi bi-clipboard" aria-hidden="true"></i> Copiar
+    </button>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'summaries:download' summary.pk %}">
+      <i class="bi bi-download" aria-hidden="true"></i> Baixar .md
+    </a>
+    <form method="post" action="{% url 'summaries:delete' summary.pk %}"
+          onsubmit="return confirm('Excluir este resumo?');">
+      {% csrf_token %}
+      <button class="btn btn-outline-danger btn-sm" type="submit">Excluir</button>
+    </form>
+  </div>
 </div>
 
 <div class="mb-3">
@@ -24,7 +33,8 @@
 </div>
 
 <div class="card shadow-sm">
-  {# TODO: renderizar Markdown (ex.: biblioteca "markdown" + sanitização com "bleach") #}
-  <div class="card-body summary-content">{{ summary.content|linebreaks }}</div>
+  <div class="card-body summary-content" id="summary-markdown-content">{{ summary.content|markdown }}</div>
 </div>
+<textarea class="visually-hidden" data-summary-markdown-source hidden readonly>{{ summary.content }}</textarea>
+<p class="small text-muted mt-2 mb-0" data-copy-status role="status" aria-live="polite"></p>
 {% endblock %}
