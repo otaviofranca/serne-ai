@@ -20,3 +20,11 @@ def dashboard(request):
         "recent_summaries": user.summaries.prefetch_related("documents")[:5],
     }
     return render(request, "core/dashboard.html", context)
+
+
+def csrf_failure(request, reason=""):
+    """Pagina amigavel quando o token CSRF falha (CSRF_FAILURE_VIEW no settings).
+
+    Acontece quando o formulario fica aberto muito tempo ou foi aberto em outra aba.
+    """
+    return render(request, "csrf_failure.html", status=403)

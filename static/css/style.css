@@ -706,3 +706,50 @@ body {
   font-weight: 500;
   color: var(--serne-primary);
 }
+
+/* ==========================================================
+   Paginas de erro (404, 403, 500 e CSRF)
+   ========================================================== */
+.error-page {
+  max-width: 32rem;
+  margin: 3rem auto;
+  text-align: center;
+}
+
+.error-icon {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 1.25rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--serne-primary-soft);
+  color: var(--serne-primary);
+  font-size: 2rem;
+}
+
+.error-icon-danger {
+  background: rgba(var(--serne-danger-rgb), 0.1);
+  color: var(--serne-danger);
+}
+
+.error-code {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--serne-muted);
+  margin-bottom: 0.5rem;
+}
+
+.error-title {
+  font-size: clamp(1.6rem, 3.5vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.75rem;
+}
+
+.error-text {
+  color: var(--serne-muted);
+  margin-bottom: 1.75rem;
+}

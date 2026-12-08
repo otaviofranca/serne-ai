@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Sem permissão{% endblock %}
+{% block content %}
+{% include "partials/error_page.html" with codigo="403" icone="bi-lock" titulo="Você não tem acesso a esta página" texto="Ela pertence a outra conta ou exige uma permissão que você não tem." %}
+{% endblock %}
