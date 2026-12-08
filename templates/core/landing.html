@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Resumos de PDF com IA{% endblock %}
+{% block content %}
+
+<section class="landing-hero">
+  <div class="row align-items-center g-5">
+    <div class="col-lg-6">
+      <span class="hero-badge"><i class="bi bi-stars"></i> Resumos com inteligência artificial</span>
+      <h1 class="hero-title">Resuma seus PDFs e encontre o que importa</h1>
+      <p class="hero-text">
+        Envie seus documentos, gere um resumo de cada um ou junte vários arquivos
+        num resumo integrado, que mostra o que eles têm em comum e onde se diferenciam.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-serne btn-lg" href="{% url 'accounts:register' %}">Criar conta</a>
+        <a class="btn btn-outline-secondary btn-lg" href="{% url 'accounts:login' %}">Já tenho conta</a>
+      </div>
+      <ul class="hero-facts">
+        <li><i class="bi bi-file-earmark-pdf"></i> PDFs de até 50 MB</li>
+        <li><i class="bi bi-shield-lock"></i> Só você vê seus arquivos</li>
+      </ul>
+    </div>
+
+    <div class="col-lg-6" aria-hidden="true">
+      <div class="hero-art">
+        <div class="doc-mock">
+          <div class="doc-mock-head"><i class="bi bi-file-earmark-pdf-fill"></i> relatorio.pdf</div>
+          <div class="doc-line w-100"></div>
+          <div class="doc-line w-90"></div>
+          <div class="doc-line w-100"></div>
+          <div class="doc-line w-75"></div>
+          <div class="doc-line w-100"></div>
+          <div class="doc-line w-85"></div>
+          <div class="doc-line w-60"></div>
+        </div>
+        <div class="hero-arrow"><i class="bi bi-arrow-right"></i></div>
+        <div class="summary-mock">
+          <div class="summary-mock-head"><i class="bi bi-stars"></i> Resumo</div>
+          <div class="summary-line w-100"></div>
+          <div class="summary-line w-75"></div>
+          <div class="summary-line w-50"></div>
+          <span class="summary-dot"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="landing-section" id="como-funciona">
+  <h2 class="section-title">Como funciona</h2>
+  <p class="section-subtitle">Três passos, do PDF ao resumo.</p>
+
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="card-serne step-card h-100">
+        <span class="step-number">1</span>
+        <i class="bi bi-cloud-arrow-up step-icon"></i>
+        <h3>Envie o PDF</h3>
+        <p>Escolha um arquivo do seu computador. O sistema confere se é um PDF de verdade e guarda num lugar que só você acessa.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card-serne step-card h-100">
+        <span class="step-number">2</span>
+        <i class="bi bi-journal-text step-icon"></i>
+        <h3>Gere o resumo</h3>
+        <p>Com um clique a IA lê o documento e escreve a ideia central, os pontos principais e uma conclusão.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card-serne step-card h-100">
+        <span class="step-number">3</span>
+        <i class="bi bi-intersect step-icon"></i>
+        <h3>Junte vários</h3>
+        <p>Selecione dois ou mais PDFs e receba um resumo integrado, com o tema comum, as diferenças e uma conclusão geral.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band card-serne">
+  <div>
+    <h2>Pronto pra começar?</h2>
+    <p class="mb-0">Crie sua conta e envie o primeiro PDF.</p>
+  </div>
+  <a class="btn btn-serne btn-lg" href="{% url 'accounts:register' %}">Criar conta</a>
+</section>
+
+{% endblock %}

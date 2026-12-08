@@ -62,3 +62,26 @@ class LayoutBaseTests(TestCase):
     def test_rodape_com_link_do_repositorio(self):
         resp = self.client.get(reverse("accounts:login"))
         self.assertContains(resp, "https://github.com/otaviofranca/serne-ai")
+
+
+class LandingPageTests(TestCase):
+    def test_visitante_ve_landing(self):
+        resp = self.client.get(reverse("core:dashboard"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertTemplateUsed(resp, "core/landing.html")
+        self.assertContains(resp, "Como funciona")
+        self.assertContains(resp, reverse("accounts:register"))
+        self.assertContains(resp, reverse("accounts:login"))
+
+    def test_logado_ve_dashboard(self):
+        user = User.objects.create_user("ana", "ana@x.com", "Senha!2345", full_name="Ana")
+        self.client.force_login(user)
+        resp = self.client.get(reverse("core:dashboard"))
+        self.assertTemplateUsed(resp, "core/dashboard.html")
+        self.assertTemplateNotUsed(resp, "core/landing.html")
+
+    def test_paginas_internas_continuam_exigindo_login(self):
+        for nome in ["documents:list", "documents:upload", "summaries:list", "accounts:profile"]:
+            resp = self.client.get(reverse(nome))
+            self.assertEqual(resp.status_code, 302, nome)
+            self.assertIn(reverse("accounts:login"), resp.url)

@@ -28,9 +28,11 @@ class RegisterLoginTests(TestCase):
         self.assertFalse(User.objects.filter(username="joao").exists())
 
     def test_dashboard_requires_login(self):
+        # visitante em / ve a landing page, nao o dashboard
         resp = self.client.get(reverse("core:dashboard"))
-        self.assertEqual(resp.status_code, 302)
-        self.assertIn(reverse("accounts:login"), resp.url)
+        self.assertEqual(resp.status_code, 200)
+        self.assertTemplateUsed(resp, "core/landing.html")
+        self.assertTemplateNotUsed(resp, "core/dashboard.html")
 
     def test_profile_edit(self):
         user = User.objects.create_user("ana", "ana@example.com", "SenhaForte!2026", full_name="Ana")
