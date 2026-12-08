@@ -1,5 +1,8 @@
-from django.test import TestCase
+from django.contrib.auth.models import AnonymousUser
+from django.core.exceptions import PermissionDenied
+from django.test import Client, RequestFactory, TestCase
 from django.urls import reverse
+from django.views.defaults import permission_denied, server_error
 
 from accounts.models import User
 
@@ -85,3 +88,36 @@ class LandingPageTests(TestCase):
             resp = self.client.get(reverse(nome))
             self.assertEqual(resp.status_code, 302, nome)
             self.assertIn(reverse("accounts:login"), resp.url)
+
+
+class PaginasDeErroTests(TestCase):
+    """Os testes rodam com DEBUG=False, entao as paginas de erro reais aparecem."""
+
+    def test_404_no_visual_do_sistema(self):
+        resp = self.client.get("/nao-existe/")
+        self.assertEqual(resp.status_code, 404)
+        self.assertTemplateUsed(resp, "404.html")
+        self.assertContains(resp, "Página não encontrada", status_code=404)
+        self.assertContains(resp, "Voltar ao início", status_code=404)
+
+    def test_403_no_visual_do_sistema(self):
+        request = RequestFactory().get("/")
+        request.user = AnonymousUser()
+        resp = permission_denied(request, PermissionDenied())
+        self.assertEqual(resp.status_code, 403)
+        self.assertIn("Você não tem acesso a esta página", resp.content.decode())
+
+    def test_500_nao_usa_banco_nem_usuario(self):
+        request = RequestFactory().get("/")
+        # sem request.user de proposito: o 500 nao pode depender dele
+        with self.assertNumQueries(0):
+            resp = server_error(request)
+        self.assertEqual(resp.status_code, 500)
+        self.assertIn("Algo deu errado aqui", resp.content.decode())
+
+    def test_falha_de_csrf_mostra_pagina_propria(self):
+        client = Client(enforce_csrf_checks=True)
+        resp = client.post(reverse("accounts:login"), {"username": "ana", "password": "x"})
+        self.assertEqual(resp.status_code, 403)
+        self.assertTemplateUsed(resp, "csrf_failure.html")
+        self.assertContains(resp, "O formulário expirou", status_code=403)
