@@ -1,0 +1,13 @@
+{% load static %}
+{% comment %}Lado direito das telas de login/cadastro (some no celular).{% endcomment %}
+<div class="col-lg-6 d-none d-lg-flex auth-side">
+  <div>
+    <img src="{% static 'img/logo.svg' %}" alt="Serne.ai" height="40" class="mb-4">
+    <p class="auth-quote">{{ frase }}</p>
+    <ul class="auth-list">
+      <li><i class="bi bi-file-earmark-text"></i> Resumo de cada PDF em segundos</li>
+      <li><i class="bi bi-files"></i> Resumo integrado de vários documentos</li>
+      <li><i class="bi bi-lock"></i> Só você vê os seus arquivos</li>
+    </ul>
+  </div>
+</div>
