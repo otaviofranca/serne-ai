@@ -1,22 +1,28 @@
 {% extends "base.html" %}
 {% block title %}Entrar{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-5">
-    <div class="card shadow-sm">
-      <div class="card-body p-4">
-        <h1 class="h4 mb-4">Entrar</h1>
-        <form method="post">
-          {% csrf_token %}
-          {% include "partials/form.html" %}
-          <input type="hidden" name="next" value="{{ next }}">
-          <button class="btn btn-primary w-100">Entrar</button>
-        </form>
-        <p class="mt-3 mb-0 text-center small">
-          Não tem conta? <a href="{% url 'accounts:register' %}">Cadastre-se</a>
-        </p>
-      </div>
+<div class="auth-card card-serne">
+  <div class="row g-0">
+    <div class="col-lg-6 auth-form">
+      <h1 class="h3 fw-bold mb-1">Entrar</h1>
+      <p class="text-muted mb-4">Bom te ver de novo. Entre pra ver seus documentos.</p>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger small">{{ form.non_field_errors|join:" " }}</div>
+        {% endif %}
+        {% include "accounts/_field.html" with field=form.username %}
+        {% include "accounts/_field.html" with field=form.password %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="btn btn-primary btn-serne w-100 mt-2">Entrar</button>
+      </form>
+
+      <p class="mt-4 mb-0 text-center small">
+        Não tem conta? <a href="{% url 'accounts:register' %}">Criar conta</a>
+      </p>
     </div>
+    {% include "accounts/_auth_side.html" with frase="Seus PDFs resumidos, organizados e num lugar só." %}
   </div>
 </div>
 {% endblock %}

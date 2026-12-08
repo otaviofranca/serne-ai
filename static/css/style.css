@@ -637,3 +637,72 @@ body {
 .cta-band p {
   color: var(--serne-muted);
 }
+
+/* ==========================================================
+   Login e cadastro (accounts/login.html e register.html)
+   ========================================================== */
+.auth-card {
+  max-width: 960px;
+  margin: 1rem auto;
+  overflow: hidden;
+}
+
+.auth-form {
+  padding: 2.5rem;
+}
+
+@media (max-width: 575.98px) {
+  .auth-form {
+    padding: 1.5rem;
+  }
+}
+
+.auth-side {
+  align-items: center;
+  padding: 2.5rem;
+  background: var(--serne-primary-soft);
+  border-left: 1px solid var(--serne-border);
+}
+
+.auth-quote {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  margin-bottom: 1.75rem;
+}
+
+.auth-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  color: var(--serne-muted);
+}
+
+.auth-list li + li {
+  margin-top: 0.75rem;
+}
+
+.auth-list i {
+  color: var(--serne-primary);
+  margin-right: 0.5rem;
+}
+
+/* botao do olho fica com a mesma borda do campo */
+.btn-password {
+  border-color: var(--bs-border-color);
+  color: var(--serne-muted);
+}
+
+.btn-password:hover,
+.btn-password:focus {
+  background: var(--serne-bg);
+  border-color: var(--bs-border-color);
+  color: var(--serne-text);
+}
+
+.auth-extra summary {
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--serne-primary);
+}
