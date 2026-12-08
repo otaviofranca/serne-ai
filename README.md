@@ -76,7 +76,7 @@ python manage.py test
 
 Tudo fica na região **us-east-2 (Ohio)**. A conta usa o plano gratuito da AWS, que só libera essa região. Os recursos têm a tag `Projeto=serne`, o que facilita achar (e apagar) tudo depois.
 
-Endereço da aplicação: **https://3-128-74-84.sslip.io** (o http e o IP direto redirecionam pra ele)
+Endereço da aplicação: **https://serne-3-128-74-84.sslip.io** (o http e o IP direto redirecionam pra ele)
 
 Prints do console de cada recurso em [`docs/prints/aws/`](docs/prints/aws/).
 
@@ -151,7 +151,7 @@ Ele faz `git pull`, instala as dependências, roda `migrate` e `collectstatic`, 
 
 | O quê | Como |
 |---|---|
-| Site respondendo e banco ok | `curl https://3-128-74-84.sslip.io/health/` deve responder `ok` |
+| Site respondendo e banco ok | `curl https://serne-3-128-74-84.sslip.io/health/` deve responder `ok` |
 | Serviço da aplicação | `systemctl status serne` |
 | Logs da aplicação | `tail -f /var/log/serne/serne.log` (gira em 5 MB) ou `sudo journalctl -u serne -f` |
 | Logs do Nginx | `sudo tail -f /var/log/nginx/error.log` |
@@ -163,10 +163,10 @@ Com o HTTPS ligado (`DJANGO_HTTPS=True`), o `check --deploy` não mostra nenhum 
 
 ### 7. HTTPS
 
-O domínio é o `3-128-74-84.sslip.io`. O [sslip.io](https://sslip.io) é um DNS gratuito que devolve o IP escrito no próprio nome, então não precisa de cadastro nem de configurar DNS. O certificado é do Let's Encrypt, pedido pelo Certbot.
+O domínio é o `serne-3-128-74-84.sslip.io`. O [sslip.io](https://sslip.io) é um DNS gratuito que devolve o IP escrito no próprio nome (o `serne-` da frente é só o nome do sistema), então não precisa de cadastro nem de configurar DNS. O certificado é do Let's Encrypt, pedido pelo Certbot.
 
 ```bash
-bash /srv/serne/deploy/https.sh 3-128-74-84.sslip.io
+bash /srv/serne/deploy/https.sh serne-3-128-74-84.sslip.io
 ```
 
 O script:

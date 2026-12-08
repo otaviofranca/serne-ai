@@ -2,14 +2,14 @@
 # Liga o HTTPS com certificado gratuito do Let's Encrypt (Certbot).
 #
 # Uso, dentro da EC2, depois do setup.sh:
-#   bash /srv/serne/deploy/https.sh 3-128-74-84.sslip.io
+#   bash /srv/serne/deploy/https.sh serne-3-128-74-84.sslip.io
 #
 # O domínio precisa apontar pro Elastic IP. O sslip.io faz isso sem cadastro:
-# 3-128-74-84.sslip.io responde com o IP 3.128.74.84.
+# serne-3-128-74-84.sslip.io responde com o IP 3.128.74.84.
 # Pode rodar de novo: o Certbot só pede certificado novo se precisar.
 set -euo pipefail
 
-DOMINIO="${1:?Informe o dominio. Ex.: bash deploy/https.sh 3-128-74-84.sslip.io}"
+DOMINIO="${1:?Informe o dominio. Ex.: bash deploy/https.sh serne-3-128-74-84.sslip.io}"
 APP_DIR="/srv/serne"
 cd "$APP_DIR"
 
