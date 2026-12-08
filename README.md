@@ -74,22 +74,26 @@ python manage.py test
 
 ## Deploy na AWS
 
-> TODO: completar com os valores reais e os prints do console.
+Tudo fica na região **us-east-2 (Ohio)**. A conta usa o plano gratuito da AWS, que só libera essa região. Os recursos têm a tag `Projeto=serne`, o que facilita achar (e apagar) tudo depois.
+
+Endereço da aplicação: **http://3.128.74.84**
 
 ### 1. VPC
 
-| Recurso | Configuração |
-|---|---|
-| VPC | `serne-vpc`, CIDR `10.0.0.0/16` |
-| Subnet pública | `10.0.1.0/24`, com IP público automático, onde fica a EC2 |
-| Subnet privada | `10.0.2.0/24`, sem saída para a internet, reservada para um banco separado (RDS) no futuro |
-| Internet Gateway | `serne-igw`, ligado à VPC |
-| Tabela de rotas pública | `0.0.0.0/0` apontando para o `serne-igw`, associada à subnet pública |
-| Tabela de rotas privada | só a rota local `10.0.0.0/16`, associada à subnet privada |
+| Recurso | Nome | Configuração |
+|---|---|---|
+| VPC | `serne-vpc` | CIDR `10.0.0.0/16`, com nomes DNS ligados |
+| Subnet pública | `serne-subnet-publica` | `10.0.1.0/24` em `us-east-2a`, com IP público automático, onde fica a EC2 |
+| Subnet privada | `serne-subnet-privada` | `10.0.2.0/24` em `us-east-2b`, sem saída para a internet, reservada para um banco separado (RDS) no futuro |
+| Internet Gateway | `serne-igw` | ligado à `serne-vpc` |
+| Tabela de rotas pública | `serne-rt-publica` | `10.0.0.0/16` local e `0.0.0.0/0` para o `serne-igw`, associada à subnet pública |
+| Tabela de rotas privada | `serne-rt-privada` | só a rota local `10.0.0.0/16`, associada à subnet privada |
 
 ### 2. Security Groups
 
-`sg-app` (EC2):
+A AWS não aceita nome de Security Group começando com `sg-`, por isso os nomes são `serne-app` e `serne-db`.
+
+`serne-app` (EC2):
 
 | Tipo | Porta | Origem/Destino | Para quê |
 |---|---|---|---|
@@ -98,14 +102,25 @@ python manage.py test
 | Entrada | 22 | IP de quem administra (/32) | SSH |
 | Saída | 443 | 0.0.0.0/0 | API do Gemini e instalação de pacotes |
 | Saída | 80 | 0.0.0.0/0 | apt |
-| Saída | 5432 | `sg-db` | banco (só se usar RDS) |
+| Saída | 5432 | `serne-db` | banco (só se usar RDS) |
 
-`sg-db` (RDS, opcional): entrada na 5432 só a partir do `sg-app`.
+A regra padrão de saída (tudo liberado) foi removida, então a EC2 só consegue sair pelas portas da tabela. Testado no servidor: a 443 (Gemini) e a 80 (apt) respondem e outras portas, como a 8080, ficam bloqueadas. O DNS e o horário da AWS (`169.254.169.253` e `169.254.169.123`) não passam pelo Security Group, por isso não precisam de regra.
+
+`serne-db` (RDS, opcional): entrada na 5432 só a partir do `serne-app` e nenhuma regra de saída.
 
 ### 3. EC2
 
-- Ubuntu 24.04, `t3.small` (ou `t3.micro` com swap), na subnet pública, usando o `sg-app`
-- Associar um Elastic IP para o endereço não mudar
+| Item | Valor |
+|---|---|
+| Nome | `serne-ec2` |
+| Imagem | Ubuntu 24.04 LTS (amd64) |
+| Tipo | `t3.small`: 2 vCPUs e 2 GB de RAM |
+| Disco | 20 GB gp3 |
+| Rede | `serne-subnet-publica`, Security Group `serne-app` |
+| Elastic IP | `serne-eip`, **3.128.74.84** (o endereço não muda se a máquina reiniciar) |
+| Chave SSH | `serne-key` (ed25519), guardada fora do repositório |
+
+Por que a `t3.small`: com 1 GB (`t3.micro`) os 3 workers do Gunicorn abrindo PDFs de até 50 MB ficam no limite da memória. A `t3.small` tem o dobro de RAM e também entra no plano gratuito. O acesso aos metadados da instância exige token (IMDSv2).
 
 Na instância:
 
