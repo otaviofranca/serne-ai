@@ -4,6 +4,8 @@ Trabalho final de TPCA. É uma aplicação web onde o usuário envia PDFs e gera
 
 As tarefas e quem está fazendo cada uma ficam no [board do projeto](https://github.com/users/otaviofranca/projects/8).
 
+A arquitetura, com os diagramas da AWS, do banco e dos fluxos de upload e resumo, está em [`docs/arquitetura.md`](docs/arquitetura.md).
+
 ## Funcionalidades
 
 - Cadastro e login (nome completo, username, e-mail e senha; foto e descrição são opcionais)
