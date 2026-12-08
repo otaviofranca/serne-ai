@@ -1,62 +1,112 @@
 {% extends "base.html" %}
 {% block title %}Início{% endblock %}
+
+{% block page_header %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Olá, {{ user.full_name|default:user.username }}!</h1>
+    <p class="page-subtitle mb-0">Seus PDFs e resumos num lugar só.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-outline-primary" href="{% url 'documents:list' %}">
+      <i class="bi bi-folder2-open"></i> Meus documentos
+    </a>
+    <a class="btn btn-primary" href="{% url 'documents:upload' %}">
+      <i class="bi bi-cloud-arrow-up"></i> Enviar PDF
+    </a>
+  </div>
+</div>
+{% endblock %}
+
 {% block content %}
-<h1 class="h3 mb-4">Olá, {{ user.full_name|default:user.username }}!</h1>
-
 <div class="row g-3 mb-4">
-  <div class="col-sm-6 col-lg-3">
-    <div class="card shadow-sm h-100"><div class="card-body">
-      <div class="text-muted small">Documentos</div>
-      <div class="display-6">{{ document_count }}</div>
-    </div></div>
+  <div class="col-6 col-lg-3">
+    <div class="card-serne stat-card h-100">
+      <div class="stat-icon"><i class="bi bi-file-earmark-pdf"></i></div>
+      <div class="stat-label">Documentos</div>
+      <div class="stat-value">{{ document_count }}</div>
+    </div>
   </div>
-  <div class="col-sm-6 col-lg-3">
-    <div class="card shadow-sm h-100"><div class="card-body">
-      <div class="text-muted small">Resumos</div>
-      <div class="display-6">{{ summary_count }}</div>
-    </div></div>
+  <div class="col-6 col-lg-3">
+    <div class="card-serne stat-card h-100">
+      <div class="stat-icon"><i class="bi bi-stars"></i></div>
+      <div class="stat-label">Resumos</div>
+      <div class="stat-value">{{ summary_count }}</div>
+    </div>
   </div>
-  <div class="col-lg-6">
-    <div class="card shadow-sm h-100"><div class="card-body d-flex flex-wrap gap-2 align-items-center">
-      <a class="btn btn-primary" href="{% url 'documents:upload' %}">Enviar PDF</a>
-      <a class="btn btn-outline-primary" href="{% url 'documents:list' %}">Meus documentos</a>
-      <a class="btn btn-outline-secondary" href="{% url 'accounts:profile' %}">Editar perfil</a>
-    </div></div>
+  <div class="col-6 col-lg-3">
+    <div class="card-serne stat-card h-100">
+      <div class="stat-icon"><i class="bi bi-stopwatch"></i></div>
+      <div class="stat-label">Tempo médio do resumo</div>
+      <div class="stat-value">
+        {% if tempo_medio_s is not None %}{{ tempo_medio_s|floatformat:1 }} s{% else %}<span class="text-muted">-</span>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card-serne stat-card h-100">
+      <div class="stat-icon"><i class="bi bi-speedometer2"></i></div>
+      <div class="stat-label">Resumos abaixo de 30 s</div>
+      <div class="stat-value">
+        {% if pct_abaixo_30s is not None %}{{ pct_abaixo_30s }}%{% else %}<span class="text-muted">-</span>{% endif %}
+      </div>
+    </div>
   </div>
 </div>
 
-<div class="row g-3">
-  <div class="col-lg-6">
-    <div class="card shadow-sm">
-      <div class="card-header bg-white fw-semibold">Documentos recentes</div>
-      <ul class="list-group list-group-flush">
-        {% for doc in recent_documents %}
-          <li class="list-group-item d-flex justify-content-between">
-            <a href="{% url 'documents:detail' doc.pk %}">{{ doc.original_name }}</a>
-            <span class="text-muted small">{{ doc.uploaded_at|date:"d/m/Y H:i" }}</span>
-          </li>
-        {% empty %}
-          <li class="list-group-item text-muted">Nenhum documento ainda.</li>
-        {% endfor %}
-      </ul>
+{% if not document_count %}
+  <div class="empty-state">
+    <div class="empty-state-icon"><i class="bi bi-cloud-arrow-up"></i></div>
+    <h2 class="empty-state-title">Envie seu primeiro PDF</h2>
+    <p class="mb-3">Depois é só pedir o resumo. Com dois ou mais documentos dá pra gerar um resumo integrado.</p>
+    <a class="btn btn-primary btn-serne" href="{% url 'documents:upload' %}">
+      <i class="bi bi-cloud-arrow-up"></i> Enviar PDF
+    </a>
+  </div>
+{% else %}
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <div class="card-serne h-100">
+        <div class="recent-header">
+          <h2 class="recent-title">Documentos recentes</h2>
+          <a class="small" href="{% url 'documents:list' %}">Ver todos</a>
+        </div>
+        <ul class="recent-list">
+          {% for doc in recent_documents %}
+            <li>
+              <i class="bi bi-file-earmark-pdf recent-icon"></i>
+              <div class="recent-body">
+                <a href="{% url 'documents:detail' doc.pk %}" class="recent-name">{{ doc.original_name }}</a>
+                <div class="recent-meta">{{ doc.page_count }} página{{ doc.page_count|pluralize }} · {{ doc.size|filesizeformat }} · {{ doc.uploaded_at|date:"d/m/Y H:i" }}</div>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card-serne h-100">
+        <div class="recent-header">
+          <h2 class="recent-title">Resumos recentes</h2>
+          <a class="small" href="{% url 'summaries:list' %}">Ver todos</a>
+        </div>
+        <ul class="recent-list">
+          {% for s in recent_summaries %}
+            <li>
+              <i class="bi {% if s.kind == 'multi' %}bi-files{% else %}bi-stars{% endif %} recent-icon"></i>
+              <div class="recent-body">
+                <a href="{% url 'summaries:detail' s.pk %}" class="recent-name">{{ s.documents.all|join:", " }}</a>
+                <div class="recent-meta">{{ s.get_kind_display }} · {{ s.duration_s|floatformat:1 }} s · {{ s.created_at|date:"d/m/Y H:i" }}</div>
+              </div>
+            </li>
+          {% empty %}
+            <li class="recent-empty">
+              Nenhum resumo ainda. Abra um documento e clique em gerar resumo.
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
     </div>
   </div>
-  <div class="col-lg-6">
-    <div class="card shadow-sm">
-      <div class="card-header bg-white fw-semibold">Resumos recentes</div>
-      <ul class="list-group list-group-flush">
-        {% for s in recent_summaries %}
-          <li class="list-group-item d-flex justify-content-between">
-            <a href="{% url 'summaries:detail' s.pk %}">
-              {{ s.get_kind_display }}: {{ s.documents.all|join:", "|truncatechars:50 }}
-            </a>
-            <span class="text-muted small">{{ s.created_at|date:"d/m/Y H:i" }}</span>
-          </li>
-        {% empty %}
-          <li class="list-group-item text-muted">Nenhum resumo ainda.</li>
-        {% endfor %}
-      </ul>
-    </div>
-  </div>
-</div>
+{% endif %}
 {% endblock %}
