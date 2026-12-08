@@ -114,7 +114,7 @@ class SummaryFlowTests(TempStorageMixin, TestCase):
     @override_settings(
         LLM_PROVIDER="gemini",
         LLM_API_KEY="test-api-key",
-        LLM_MODEL="gemini-2.5-flash",
+        LLM_MODEL="gemini-3.5-flash-lite",
         LLM_TIMEOUT=17,
     )
     def test_gemini_provider_summarizes_single_and_multiple_documents(self):
@@ -133,11 +133,13 @@ class SummaryFlowTests(TempStorageMixin, TestCase):
         self.assertEqual(client_class.call_count, 2)
         for client_call in client_class.call_args_list:
             self.assertEqual(client_call.kwargs["api_key"], "test-api-key")
-            self.assertEqual(client_call.kwargs["http_options"], {"timeout": 17_000})
+            # o timeout e o que sobra dos 17 s, entao fica perto disso
+            self.assertGreater(client_call.kwargs["http_options"]["timeout"], 16_000)
+            self.assertLessEqual(client_call.kwargs["http_options"]["timeout"], 17_000)
         self.assertEqual(single.content, "Resumo individual")
         self.assertEqual(multi.content, "Resumo integrado")
-        self.assertEqual(single.model, "gemini-2.5-flash")
-        self.assertEqual(multi.model, "gemini-2.5-flash")
+        self.assertEqual(single.model, "gemini-3.5-flash-lite")
+        self.assertEqual(multi.model, "gemini-3.5-flash-lite")
         calls = client.models.generate_content.call_args_list
         self.assertEqual(len(calls), 2)
         self.assertEqual(calls[0].kwargs["contents"], llm_service.SINGLE_PROMPT.format(
@@ -145,8 +147,9 @@ class SummaryFlowTests(TempStorageMixin, TestCase):
         ))
         self.assertEqual(calls[0].kwargs["config"], {
             "system_instruction": llm_service.SYSTEM_PROMPT,
+            "max_output_tokens": llm_service.MAX_OUTPUT_TOKENS,
         })
-        self.assertEqual(calls[1].kwargs["model"], "gemini-2.5-flash")
+        self.assertEqual(calls[1].kwargs["model"], "gemini-3.5-flash-lite")
 
     @override_settings(LLM_PROVIDER="gemini", LLM_API_KEY="", LLM_MODEL="")
     def test_gemini_provider_requires_private_configuration(self):
@@ -155,14 +158,14 @@ class SummaryFlowTests(TempStorageMixin, TestCase):
                 llm_service.LLMError,
                 "Chave da API inválida. Avise o administrador.",
             ):
-                llm_service.chamar_gemini("Resumo este texto.")
+                llm_service.chamar_gemini("Resumo este texto.", 25)
 
         client_class.assert_not_called()
 
     @override_settings(
         LLM_PROVIDER="gemini",
         LLM_API_KEY="test-api-key",
-        LLM_MODEL="gemini-2.5-flash",
+        LLM_MODEL="gemini-3.5-flash-lite",
     )
     def test_invalid_api_key_returns_safe_error_and_redacts_logs(self):
         with patch("google.genai.Client") as client_class:
@@ -182,7 +185,7 @@ class SummaryFlowTests(TempStorageMixin, TestCase):
     @override_settings(
         LLM_PROVIDER="gemini",
         LLM_API_KEY="test-api-key",
-        LLM_MODEL="gemini-2.5-flash",
+        LLM_MODEL="gemini-3.5-flash-lite",
     )
     def test_quota_error_returns_safe_message(self):
         with patch("google.genai.Client") as client_class:
@@ -200,7 +203,7 @@ class SummaryFlowTests(TempStorageMixin, TestCase):
     @override_settings(
         LLM_PROVIDER="gemini",
         LLM_API_KEY="test-api-key",
-        LLM_MODEL="gemini-2.5-flash",
+        LLM_MODEL="gemini-3.5-flash-lite",
     )
     def test_timeout_returns_safe_message(self):
         with patch("google.genai.Client") as client_class:
@@ -217,7 +220,7 @@ class SummaryFlowTests(TempStorageMixin, TestCase):
     @override_settings(
         LLM_PROVIDER="gemini",
         LLM_API_KEY="test-api-key",
-        LLM_MODEL="gemini-2.5-flash",
+        LLM_MODEL="gemini-3.5-flash-lite",
     )
     def test_server_error_is_retried_only_once(self):
         server_error = genai_errors.ServerError(
@@ -242,7 +245,7 @@ class SummaryFlowTests(TempStorageMixin, TestCase):
     @override_settings(
         LLM_PROVIDER="gemini",
         LLM_API_KEY="test-api-key",
-        LLM_MODEL="gemini-2.5-flash",
+        LLM_MODEL="gemini-3.5-flash-lite",
     )
     def test_safety_block_and_empty_response_are_safe(self):
         with patch("google.genai.Client") as client_class:
@@ -301,59 +304,49 @@ class SummaryFlowTests(TempStorageMixin, TestCase):
         )
         self.assertContains(empty_filter, "Nenhum resumo encontrado para este tipo")
 
-    def test_long_single_document_is_chunked_and_combined_with_mock(self):
-        sample_text = "Texto do PDF. "
-        document_text = sample_text * (llm_service.MAX_INPUT_CHARS // len(sample_text) + 1)
+    def test_documento_longo_vai_numa_chamada_so_e_e_cortado(self):
+        texto = "Texto do PDF. " * (llm_service.MAX_INPUT_CHARS // 14 + 100)
 
         with patch("summaries.llm_service.time.sleep"), patch(
             "summaries.llm_service.chamar_mock", wraps=llm_service.chamar_mock
         ) as mock_provider:
-            result = llm_service.summarize_single(document_text)
+            llm_service.summarize_single(texto)
 
-        prompts = [call.args[0] for call in mock_provider.call_args_list]
-        chunk_prompts = [prompt for prompt in prompts if "TRECHO DO DOCUMENTO" in prompt]
-        self.assertGreater(len(chunk_prompts), 1)
-        self.assertEqual(len(prompts), len(chunk_prompts) + 1)
-        final_prompt = next(prompt for prompt in prompts if "RESUMOS PARCIAIS" in prompt)
-        partial_positions = [
-            final_prompt.index(f"RESUMO PARCIAL {chunk_number}:")
-            for chunk_number in range(1, len(chunk_prompts) + 1)
-        ]
-        self.assertEqual(partial_positions, sorted(partial_positions))
-        self.assertIn("Resumo de teste", result.content)
+        self.assertEqual(mock_provider.call_count, 1)
+        prompt = mock_provider.call_args.args[0]
+        self.assertIn("so o trecho acima foi enviado", prompt)
+        self.assertLess(len(prompt), llm_service.MAX_INPUT_CHARS + 1000)
 
-    def test_long_document_chunk_count_is_bounded_and_reported(self):
-        document_text = "Texto longo. " * 100
-
+    def test_resumo_integrado_divide_o_limite_entre_os_documentos(self):
         with (
-            patch.object(llm_service, "MAX_INPUT_CHARS", 800),
-            patch.object(llm_service, "CHUNK_SIZE_CHARS", 4),
-            patch.object(llm_service, "MAX_DOCUMENT_CHUNKS", 2),
+            patch.object(llm_service, "MAX_INPUT_CHARS", 100),
             patch("summaries.llm_service.time.sleep"),
             patch("summaries.llm_service.chamar_mock", wraps=llm_service.chamar_mock) as mock_provider,
         ):
-            result = llm_service.summarize_single(document_text)
+            llm_service.summarize_multi([("longo.pdf", "A" * 80), ("curto.pdf", "B curto")])
 
-        prompts = [call.args[0] for call in mock_provider.call_args_list]
-        chunk_prompts = [prompt for prompt in prompts if "TRECHO DO DOCUMENTO" in prompt]
-        final_prompt = next(prompt for prompt in prompts if "RESUMOS PARCIAIS" in prompt)
-        self.assertEqual(len(chunk_prompts), 2)
-        self.assertIn("excedeu o limite de processamento", final_prompt)
-        self.assertIn("foram considerados apenas os primeiros 2 trechos", result.content)
+        self.assertEqual(mock_provider.call_count, 1)
+        prompt = mock_provider.call_args.args[0]
+        self.assertIn("A" * 50, prompt)
+        self.assertNotIn("A" * 51, prompt)
+        self.assertIn("B curto", prompt)
 
-    def test_integrated_summary_chunks_oversized_documents(self):
-        with (
-            patch.object(llm_service, "MAX_INPUT_CHARS", 50),
-            patch.object(llm_service, "CHUNK_SIZE_CHARS", 10),
-            patch.object(llm_service, "MAX_DOCUMENT_CHUNKS", 3),
-            patch("summaries.llm_service.time.sleep"),
-            patch("summaries.llm_service.chamar_mock", wraps=llm_service.chamar_mock) as mock_provider,
+    @override_settings(
+        LLM_PROVIDER="gemini",
+        LLM_API_KEY="test-api-key",
+        LLM_MODEL="gemini-3.5-flash-lite",
+        LLM_TIMEOUT=25,
+    )
+    def test_nao_tenta_de_novo_se_o_tempo_acabou(self):
+        server_error = genai_errors.ServerError(503, {"error": {"message": "alta demanda"}})
+        # a primeira chamada "gasta" 22 s, sobram 3 s (menos que MIN_RETRY_SECONDS)
+        relogio = iter([0.0, 0.0, 22.0, 22.0, 22.0])
+        with patch("google.genai.Client") as client_class, patch(
+            "summaries.llm_service.time.perf_counter", side_effect=lambda: next(relogio)
         ):
-            llm_service.summarize_multi(
-                [("long.pdf", "A" * 60), ("short.pdf", "B short text")]
-            )
+            client_class.return_value.models.generate_content.side_effect = server_error
+            with self.assertLogs("summaries.llm_service", level="ERROR"):
+                with self.assertRaises(llm_service.LLMError):
+                    llm_service.summarize_single("Texto do documento.")
 
-        prompts = [call.args[0] for call in mock_provider.call_args_list]
-        self.assertEqual(sum("TRECHO DO DOCUMENTO" in prompt for prompt in prompts), 3)
-        self.assertEqual(sum("RESUMOS PARCIAIS" in prompt for prompt in prompts), 1)
-        self.assertEqual(sum("Abaixo estão 2 documentos" in prompt for prompt in prompts), 1)
+        self.assertEqual(client_class.return_value.models.generate_content.call_count, 1)
