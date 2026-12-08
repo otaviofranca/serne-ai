@@ -1,3 +1,9 @@
+// Mensagens do Django aparecem como toast e somem sozinhas
+// (o tempo vem do data-bs-delay de cada uma, ver base.html)
+document.querySelectorAll(".toast").forEach((el) => {
+  bootstrap.Toast.getOrCreateInstance(el).show();
+});
+
 // Indicador de carregamento: forms com data-loading desabilitam o botão
 // e mostram uma mensagem enquanto o servidor processa (ex.: resumo pelo LLM).
 document.querySelectorAll("form[data-loading]").forEach((form) => {

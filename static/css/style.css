@@ -271,3 +271,145 @@ body {
   line-height: 1.7;
   white-space: normal;
 }
+
+/* ==========================================================
+   Layout base (navbar, menu do usuario, rodape, toasts)
+   ========================================================== */
+.navbar-serne {
+  background: var(--serne-surface);
+  border-bottom: 1px solid var(--serne-border);
+  --bs-navbar-padding-y: 0.6rem;
+  --bs-navbar-color: var(--serne-muted);
+  --bs-navbar-hover-color: var(--serne-text);
+  --bs-navbar-active-color: var(--serne-primary);
+}
+
+.navbar-serne .navbar-brand img {
+  display: block;
+}
+
+.navbar-serne .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 500;
+  border-radius: var(--bs-border-radius-sm);
+  padding: 0.45rem 0.75rem;
+}
+
+.navbar-serne .nav-link:hover {
+  background: #eef2f1;
+}
+
+.navbar-serne .nav-link.active {
+  background: var(--serne-primary-soft);
+  color: var(--serne-primary);
+}
+
+.user-menu .btn {
+  border: 1px solid transparent;
+  padding: 0.3rem 0.6rem;
+  color: var(--serne-text);
+}
+
+.user-menu .btn:hover,
+.user-menu .btn[aria-expanded="true"] {
+  background: #eef2f1;
+  border-color: var(--serne-border);
+}
+
+.user-menu .user-name {
+  max-width: 180px;
+  font-weight: 500;
+}
+
+.user-menu .dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.user-menu .dropdown-item.active,
+.user-menu .dropdown-item:active {
+  background: var(--serne-primary-soft);
+  color: var(--serne-primary);
+}
+
+.avatar-initial {
+  display: inline-grid;
+  place-items: center;
+  background: var(--serne-primary);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* no celular o menu aberto ganha um respiro e uma linha separando */
+@media (max-width: 767.98px) {
+  .navbar-serne .navbar-collapse {
+    padding-top: 0.75rem;
+  }
+
+  .navbar-serne .user-menu {
+    border-top: 1px solid var(--serne-border);
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+  }
+}
+
+.footer-serne {
+  background: var(--serne-surface);
+  border-top: 1px solid var(--serne-border);
+  color: var(--serne-muted);
+  font-size: 0.875rem;
+}
+
+.footer-serne a {
+  color: var(--serne-muted);
+  text-decoration: none;
+}
+
+.footer-serne a:hover {
+  color: var(--serne-primary);
+}
+
+/* Topo das paginas (partials/page_header.html) */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.page-header .page-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Toasts das mensagens do Django */
+.toast-serne {
+  background: var(--serne-surface);
+  border: 1px solid var(--serne-border);
+  border-left: 4px solid var(--serne-primary);
+  box-shadow: var(--serne-shadow);
+}
+
+.toast-serne .toast-icon {
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+
+.toast-success { border-left-color: var(--serne-success); }
+.toast-success .toast-icon { color: var(--serne-success); }
+.toast-danger { border-left-color: var(--serne-danger); }
+.toast-danger .toast-icon { color: var(--serne-danger); }
+.toast-warning { border-left-color: var(--serne-warning); }
+.toast-warning .toast-icon { color: var(--serne-warning); }
+.toast-info .toast-icon { color: var(--serne-primary); }
+
+.btn-close-sm {
+  font-size: 0.7rem;
+  margin-top: 0.3rem;
+}
