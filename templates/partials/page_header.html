@@ -1,0 +1,14 @@
+{% comment %}Topo das paginas. Parametros: title, subtitle, action_url, action_label, action_icon (todos opcionais menos title).{% endcomment %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ title }}</h1>
+    {% if subtitle %}<p class="page-subtitle mb-0">{{ subtitle }}</p>{% endif %}
+  </div>
+  {% if action_url %}
+    <div class="page-actions">
+      <a class="btn btn-primary" href="{{ action_url }}">
+        {% if action_icon %}<i class="bi {{ action_icon }}"></i> {% endif %}{{ action_label }}
+      </a>
+    </div>
+  {% endif %}
+</div>
