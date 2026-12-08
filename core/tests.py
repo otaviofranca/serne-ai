@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from django.contrib.auth.models import AnonymousUser
 from django.core.exceptions import PermissionDenied
 from django.test import Client, RequestFactory, TestCase
@@ -121,3 +123,15 @@ class PaginasDeErroTests(TestCase):
         self.assertEqual(resp.status_code, 403)
         self.assertTemplateUsed(resp, "csrf_failure.html")
         self.assertContains(resp, "O formulário expirou", status_code=403)
+
+
+class HealthTests(TestCase):
+    def test_health_responde_ok_sem_login(self):
+        resp = self.client.get("/health/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.content, b"ok")
+
+    def test_health_avisa_quando_o_banco_falha(self):
+        with patch("core.views.connection.cursor", side_effect=Exception("banco fora")):
+            resp = self.client.get("/health/")
+        self.assertEqual(resp.status_code, 503)
