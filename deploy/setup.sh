@@ -54,7 +54,10 @@ chmod 640 .env
 
 passo "Pastas de dados e logs"
 mkdir -p media private_storage
-chmod 750 media
+# fotos de perfil: o Nginx (www-data) precisa ler. O "2" faz as pastas novas
+# (media/avatars) herdarem o grupo www-data
+sudo chgrp www-data media
+chmod 2750 media
 chmod 700 private_storage   # PDFs: so o usuario da aplicacao le
 sudo mkdir -p /var/log/serne
 sudo chown "$USUARIO":www-data /var/log/serne
