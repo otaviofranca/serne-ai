@@ -12,8 +12,10 @@
     {% if doc.has_text %}
       <form method="post" action="{% url 'summaries:create_single' doc.pk %}" data-loading="Gerando resumo...">
         {% csrf_token %}
-        <button class="btn btn-success">Gerar resumo</button>
+        <button class="btn btn-success" type="submit">Gerar resumo</button>
       </form>
+    {% else %}
+      <button class="btn btn-success" type="button" disabled aria-describedby="no-text-warning">Gerar resumo</button>
     {% endif %}
     <a class="btn btn-outline-secondary" href="{% url 'documents:file' doc.pk %}?download=1">Baixar</a>
     <form method="post" action="{% url 'documents:delete' doc.pk %}"
@@ -25,7 +27,9 @@
 </div>
 
 {% if not doc.has_text %}
-  <div class="alert alert-warning">Este PDF não tem texto extraível (provavelmente é escaneado) e não pode ser resumido.</div>
+  <div class="alert alert-warning" id="no-text-warning" role="status">
+    Este PDF não tem texto extraível (provavelmente é escaneado) e não pode ser resumido.
+  </div>
 {% endif %}
 
 <div class="row g-3">

@@ -31,18 +31,31 @@ document.querySelectorAll("form[data-loading]").forEach((form) => {
 const selectAll = document.getElementById("select-all");
 const multiBtn = document.getElementById("multi-btn");
 const countLabel = document.getElementById("selected-count");
+const buttonLabel = document.getElementById("multi-btn-label");
+const selectionToolbar = document.getElementById("selection-toolbar");
+const selectionHelp = document.getElementById("selection-help");
 
 function enabledBoxes() {
   return [...document.querySelectorAll(".doc-checkbox:not(:disabled)")];
 }
 
 function updateSelection() {
-  const n = enabledBoxes().filter((cb) => cb.checked).length;
-  if (multiBtn) multiBtn.disabled = n < 2;
-  if (countLabel) {
-    countLabel.textContent =
-      n < 2 ? "Selecione 2 ou mais documentos." : `${n} documentos selecionados.`;
+  const boxes = enabledBoxes();
+  const n = boxes.filter((cb) => cb.checked).length;
+  if (selectAll) {
+    selectAll.checked = boxes.length > 0 && n === boxes.length;
+    selectAll.indeterminate = n > 0 && n < boxes.length;
   }
+  if (multiBtn) multiBtn.disabled = n < 2;
+  if (selectionToolbar) selectionToolbar.hidden = n < 2;
+  if (selectionHelp) {
+    selectionHelp.hidden = n >= 2;
+    selectionHelp.textContent = n === 1
+      ? "Selecione mais 1 documento com texto para gerar um resumo integrado."
+      : "Selecione 2 ou mais documentos com texto para gerar um resumo integrado.";
+  }
+  if (countLabel) countLabel.textContent = `${n} documentos selecionados.`;
+  if (buttonLabel) buttonLabel.textContent = `Gerar resumo integrado de ${n} documentos`;
 }
 
 if (selectAll) {
@@ -52,3 +65,41 @@ if (selectAll) {
   });
 }
 document.querySelectorAll(".doc-checkbox").forEach((cb) => cb.addEventListener("change", updateSelection));
+updateSelection();
+
+const deleteDocumentModal = document.getElementById("deleteDocumentModal");
+if (deleteDocumentModal) {
+  deleteDocumentModal.addEventListener("show.bs.modal", (event) => {
+    const trigger = event.relatedTarget;
+    deleteDocumentModal.querySelector("#deleteDocumentForm").action = trigger.dataset.deleteUrl;
+    deleteDocumentModal.querySelector("[data-delete-document-name]").textContent = trigger.dataset.documentName;
+  });
+}
+
+document.querySelectorAll("[data-copy-summary]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const source = document.querySelector("[data-summary-markdown-source]");
+    const status = document.querySelector("[data-copy-status]");
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(source.value);
+      } else {
+        const temporaryInput = document.createElement("textarea");
+        temporaryInput.value = source.value;
+        temporaryInput.setAttribute("readonly", "");
+        temporaryInput.setAttribute("aria-hidden", "true");
+        temporaryInput.style.position = "fixed";
+        temporaryInput.style.opacity = "0";
+        document.body.appendChild(temporaryInput);
+        temporaryInput.select();
+        const copied = document.execCommand("copy");
+        temporaryInput.remove();
+        if (!copied) throw new Error("Clipboard copy failed");
+      }
+      status.textContent = "Resumo copiado.";
+    } catch {
+      status.textContent = "Não foi possível copiar o resumo.";
+    }
+  });
+});

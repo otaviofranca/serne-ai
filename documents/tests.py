@@ -61,7 +61,11 @@ class UploadTests(TempStorageMixin, TestCase):
         self.assertFalse(Document.objects.exists())
 
     def test_fake_pdf_is_rejected(self):
-        self.upload("falso.pdf", b"isto nao e um pdf")
+        response = self.upload("falso.pdf", b"isto nao e um pdf")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "data-upload-server-error")
+        self.assertContains(response, "O arquivo não é um PDF válido.")
         self.assertFalse(Document.objects.exists())
 
     @override_settings(MAX_PDF_UPLOAD_SIZE=100)
@@ -97,3 +101,61 @@ class OwnershipTests(TempStorageMixin, TestCase):
     def test_list_shows_only_own_documents(self):
         resp = self.client.get(reverse("documents:list"))
         self.assertNotContains(resp, "a.pdf")
+
+    def test_scanned_document_shows_disabled_summary_action(self):
+        doc = Document.objects.create(
+            owner=self.bob,
+            original_name="scanned.pdf",
+            file="",
+            size=1,
+            page_count=1,
+        )
+
+        resp = self.client.get(reverse("documents:detail", args=[doc.pk]))
+
+        self.assertContains(resp, "Este PDF não tem texto extraível")
+        self.assertContains(
+            resp,
+            '<button class="btn btn-success" type="button" disabled aria-describedby="no-text-warning">Gerar resumo</button>',
+            html=True,
+        )
+
+    def test_search_only_returns_documents_owned_by_current_user(self):
+        Document.objects.create(
+            owner=self.alice,
+            original_name="shared-private.pdf",
+            file="",
+            size=1,
+            extracted_text="Alice's document",
+        )
+        Document.objects.create(
+            owner=self.bob,
+            original_name="shared-own.pdf",
+            file="",
+            size=1,
+            extracted_text="Bob's document",
+        )
+
+        resp = self.client.get(reverse("documents:list"), {"q": "shared"})
+
+        self.assertContains(resp, "shared-own.pdf")
+        self.assertNotContains(resp, "shared-private.pdf")
+        self.assertEqual(resp.context["page_obj"].paginator.count, 1)
+
+    def test_document_list_is_paginated_by_ten(self):
+        for index in range(11):
+            Document.objects.create(
+                owner=self.bob,
+                original_name=f"document-{index}.pdf",
+                file="",
+                size=1,
+                extracted_text="Document text",
+            )
+
+        first_page = self.client.get(reverse("documents:list"))
+        second_page = self.client.get(reverse("documents:list"), {"page": 2})
+
+        self.assertEqual(first_page.context["page_obj"].number, 1)
+        self.assertEqual(len(first_page.context["documents"]), 10)
+        self.assertEqual(second_page.context["page_obj"].number, 2)
+        self.assertEqual(len(second_page.context["documents"]), 1)

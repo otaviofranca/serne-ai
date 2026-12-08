@@ -1,5 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -11,14 +13,41 @@ from .models import Summary
 
 @login_required
 def summary_list(request):
+    kind_filter = request.GET.get("kind", "")
+    if kind_filter not in Summary.Kind.values:
+        kind_filter = ""
+
     summaries = request.user.summaries.prefetch_related("documents")
-    return render(request, "summaries/list.html", {"summaries": summaries})
+    if kind_filter:
+        summaries = summaries.filter(kind=kind_filter)
+
+    page_obj = Paginator(summaries, 10).get_page(request.GET.get("page"))
+    for summary in page_obj.object_list:
+        summary.preview = "\n".join(summary.content.splitlines()[:3])
+
+    return render(
+        request,
+        "summaries/list.html",
+        {
+            "summaries": page_obj.object_list,
+            "page_obj": page_obj,
+            "kind_filter": kind_filter,
+        },
+    )
 
 
 @login_required
 def summary_detail(request, pk):
     summary = get_object_or_404(Summary, pk=pk, owner=request.user)
     return render(request, "summaries/detail.html", {"summary": summary})
+
+
+@login_required
+def summary_download(request, pk):
+    summary = get_object_or_404(Summary, pk=pk, owner=request.user)
+    response = HttpResponse(summary.content, content_type="text/markdown; charset=utf-8")
+    response["Content-Disposition"] = f'attachment; filename="resumo-{summary.pk}.md"'
+    return response
 
 
 @login_required

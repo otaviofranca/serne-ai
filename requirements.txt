@@ -4,4 +4,7 @@ dj-database-url>=2.2
 psycopg[binary]>=3.2
 Pillow>=10.4
 pymupdf>=1.24
+google-genai>=1.0.0
+Markdown>=3.7
+nh3>=0.2.18
 gunicorn>=23.0; sys_platform != "win32"

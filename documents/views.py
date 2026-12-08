@@ -1,8 +1,12 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
+from django.db.models import Exists, OuterRef
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+
+from summaries.models import Summary
 
 from .forms import DocumentUploadForm
 from .models import Document
@@ -21,8 +25,25 @@ def get_user_document(request, pk):
 @login_required
 def document_list(request):
     """Listagem + seleção individual/múltipla (RF-003)."""
-    documents = request.user.documents.all()
-    return render(request, "documents/list.html", {"documents": documents})
+    search_query = request.GET.get("q", "").strip()
+    documents = request.user.documents.annotate(
+        has_summary=Exists(
+            Summary.objects.filter(documents=OuterRef("pk"), owner=request.user)
+        )
+    )
+    if search_query:
+        documents = documents.filter(original_name__icontains=search_query)
+
+    page_obj = Paginator(documents, 10).get_page(request.GET.get("page"))
+    return render(
+        request,
+        "documents/list.html",
+        {
+            "documents": page_obj.object_list,
+            "page_obj": page_obj,
+            "search_query": search_query,
+        },
+    )
 
 
 @login_required
