@@ -122,47 +122,42 @@ A regra padrão de saída (tudo liberado) foi removida, então a EC2 só consegu
 
 Por que a `t3.small`: com 1 GB (`t3.micro`) os 3 workers do Gunicorn abrindo PDFs de até 50 MB ficam no limite da memória. A `t3.small` tem o dobro de RAM e também entra no plano gratuito. O acesso aos metadados da instância exige token (IMDSv2).
 
-Na instância:
+### 4. Instalar a aplicação na EC2
+
+O `deploy/setup.sh` faz tudo: instala os pacotes (Python, Nginx, Git), clona o repositório em `/srv/serne`, cria o venv, gera o `.env` com `DEBUG=False`, uma `SECRET_KEY` nova e o IP da máquina, roda `migrate` e `collectstatic` e liga o Gunicorn e o Nginx. Pode rodar de novo sem quebrar nada.
 
 ```bash
-ssh -i chave.pem ubuntu@<IP-ELASTICO>
-
-sudo apt update && sudo apt install -y python3-venv python3-pip nginx git
-sudo mkdir -p /srv/serne && sudo chown ubuntu:www-data /srv/serne
-git clone <URL-DO-REPOSITORIO> /srv/serne
-cd /srv/serne
-
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-cp .env.example .env
-nano .env   # DEBUG=False, ALLOWED_HOSTS com o IP, SECRET_KEY nova, dados do Gemini
-
-.venv/bin/python manage.py migrate
-.venv/bin/python manage.py collectstatic --noinput
-
-sudo cp deploy/serne.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now serne
-
-sudo cp deploy/nginx.conf /etc/nginx/sites-available/serne
-sudo ln -s /etc/nginx/sites-available/serne /etc/nginx/sites-enabled/
-sudo rm -f /etc/nginx/sites-enabled/default
-sudo nginx -t && sudo systemctl reload nginx
+ssh -i serne-key.pem ubuntu@3.128.74.84
+curl -fsSL https://raw.githubusercontent.com/otaviofranca/serne-ai/main/deploy/setup.sh | bash
 ```
 
-A aplicação fica em `http://<IP-ELASTICO>`.
-
-Para atualizar depois de mudanças na `main`:
+No fim ele avisa para preencher o Gemini no `.env` (`LLM_PROVIDER=gemini`, `LLM_API_KEY` e `LLM_MODEL`). Depois:
 
 ```bash
-cd /srv/serne && git pull
-.venv/bin/pip install -r requirements.txt
-.venv/bin/python manage.py migrate
-.venv/bin/python manage.py collectstatic --noinput
 sudo systemctl restart serne
 ```
 
-Se der erro, os logs ficam em `sudo journalctl -u serne -f` e `sudo tail -f /var/log/nginx/error.log`.
+### 5. Atualizar depois de mudanças na `main`
+
+```bash
+bash /srv/serne/deploy/update.sh
+```
+
+Ele faz `git pull`, instala as dependências, roda `migrate` e `collectstatic`, reinicia o serviço e para no primeiro erro. No fim mostra se o serviço subiu e a resposta do `/health`.
+
+### 6. Conferir se está tudo de pé
+
+| O quê | Como |
+|---|---|
+| Site respondendo e banco ok | `curl http://3.128.74.84/health/` deve responder `ok` |
+| Serviço da aplicação | `systemctl status serne` |
+| Logs da aplicação | `tail -f /var/log/serne/serne.log` (gira em 5 MB) ou `sudo journalctl -u serne -f` |
+| Logs do Nginx | `sudo tail -f /var/log/nginx/error.log` |
+| Avisos de segurança do Django | `cd /srv/serne && .venv/bin/python manage.py check --deploy` |
+
+Os PDFs ficam em `/srv/serne/private_storage` (permissão `700`), fora de qualquer URL do Nginx: `http://3.128.74.84/private_storage/` dá 404 e `/media/` não lista arquivos (403). O download só sai pela view que confere o dono.
+
+O `check --deploy` ainda mostra 4 avisos que dependem de HTTPS (cookies seguros, redirecionamento e HSTS). Eles já estão prontos no `settings.py` e ligam com `DJANGO_HTTPS=True` no `.env` quando o Certbot estiver configurado. O aviso do `X_FRAME_OPTIONS` foi silenciado de propósito, porque o visualizador de PDF usa `<iframe>` do próprio site.
 
 ## Como contribuir
 
