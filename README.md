@@ -78,6 +78,8 @@ Tudo fica na região **us-east-2 (Ohio)**. A conta usa o plano gratuito da AWS, 
 
 Endereço da aplicação: **http://3.128.74.84**
 
+Prints do console de cada recurso em [`docs/prints/aws/`](docs/prints/aws/).
+
 ### 1. VPC
 
 | Recurso | Nome | Configuração |
