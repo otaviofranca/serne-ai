@@ -1,3 +1,251 @@
+/* ==========================================================
+   Serne.ai - identidade visual
+   Paleta, fonte e ajustes do Bootstrap. Qualquer cor nova deve
+   sair daqui (usar as variaveis --serne-*).
+   ========================================================== */
+
+:root {
+  /* Paleta */
+  --serne-primary: #0e7c6b;        /* verde-azulado: botoes, links, destaques */
+  --serne-primary-rgb: 14, 124, 107;
+  --serne-primary-dark: #0a5c50;   /* hover */
+  --serne-primary-soft: #e3f2ef;   /* fundos claros com a cor primaria */
+  --serne-secondary: #f2a541;      /* ambar: detalhes e chamadas */
+  --serne-secondary-rgb: 242, 165, 65;
+
+  --serne-bg: #f5f7f6;             /* fundo da pagina */
+  --serne-bg-rgb: 245, 247, 246;
+  --serne-surface: #ffffff;        /* cards */
+  --serne-border: #e1e7e5;
+  --serne-text: #1d2a27;
+  --serne-text-rgb: 29, 42, 39;
+  --serne-muted: #5d6b67;
+
+  --serne-success: #2e8b57;
+  --serne-success-rgb: 46, 139, 87;
+  --serne-danger: #c94040;
+  --serne-danger-rgb: 201, 64, 64;
+  --serne-warning: #e0a100;
+  --serne-warning-rgb: 224, 161, 0;
+
+  --serne-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --serne-radius: 0.625rem;
+  --serne-shadow: 0 1px 2px rgba(16, 24, 22, 0.04), 0 4px 16px rgba(16, 24, 22, 0.06);
+
+  /* Bootstrap usando a paleta */
+  --bs-primary: var(--serne-primary);
+  --bs-primary-rgb: var(--serne-primary-rgb);
+  --bs-primary-bg-subtle: var(--serne-primary-soft);
+  --bs-primary-text-emphasis: var(--serne-primary-dark);
+  --bs-success: var(--serne-success);
+  --bs-success-rgb: var(--serne-success-rgb);
+  --bs-danger: var(--serne-danger);
+  --bs-danger-rgb: var(--serne-danger-rgb);
+  --bs-warning: var(--serne-warning);
+  --bs-warning-rgb: var(--serne-warning-rgb);
+  --bs-light-rgb: var(--serne-bg-rgb);
+
+  --bs-body-font-family: var(--serne-font);
+  /* body-bg fica branco porque o Bootstrap usa ele no fundo de cards,
+     campos e tabelas. O fundo da pagina e pintado no body, logo abaixo */
+  --bs-body-bg: var(--serne-surface);
+  --bs-body-color: var(--serne-text);
+  --bs-body-color-rgb: var(--serne-text-rgb);
+  --bs-emphasis-color: var(--serne-text);
+  --bs-emphasis-color-rgb: var(--serne-text-rgb);
+  --bs-secondary-color: var(--serne-muted);
+  --bs-border-color: var(--serne-border);
+  --bs-border-radius: var(--serne-radius);
+  --bs-border-radius-sm: 0.4rem;
+  --bs-border-radius-lg: 0.875rem;
+
+  --bs-link-color: var(--serne-primary);
+  --bs-link-color-rgb: var(--serne-primary-rgb);
+  --bs-link-hover-color: var(--serne-primary-dark);
+  --bs-link-hover-color-rgb: 10, 92, 80;
+  --bs-focus-ring-color: rgba(var(--serne-primary-rgb), 0.25);
+}
+
+body {
+  font-family: var(--serne-font);
+  background-color: var(--serne-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* text-muted do Bootstrap usa uma cor fixa, aqui passa a usar a da paleta */
+.text-muted {
+  color: var(--serne-muted) !important;
+}
+
+/* ---------- Botoes (o Bootstrap compila essas cores, por isso
+   precisa sobrescrever as variaveis de cada um) ---------- */
+.btn {
+  font-weight: 500;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--serne-primary);
+  --bs-btn-border-color: var(--serne-primary);
+  --bs-btn-hover-bg: var(--serne-primary-dark);
+  --bs-btn-hover-border-color: var(--serne-primary-dark);
+  --bs-btn-active-bg: var(--serne-primary-dark);
+  --bs-btn-active-border-color: var(--serne-primary-dark);
+  --bs-btn-disabled-bg: var(--serne-primary);
+  --bs-btn-disabled-border-color: var(--serne-primary);
+  --bs-btn-focus-shadow-rgb: var(--serne-primary-rgb);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--serne-primary);
+  --bs-btn-border-color: var(--serne-primary);
+  --bs-btn-hover-bg: var(--serne-primary);
+  --bs-btn-hover-border-color: var(--serne-primary);
+  --bs-btn-active-bg: var(--serne-primary-dark);
+  --bs-btn-active-border-color: var(--serne-primary-dark);
+  --bs-btn-disabled-color: var(--serne-primary);
+  --bs-btn-disabled-border-color: var(--serne-primary);
+  --bs-btn-focus-shadow-rgb: var(--serne-primary-rgb);
+}
+
+.btn-success {
+  --bs-btn-bg: var(--serne-success);
+  --bs-btn-border-color: var(--serne-success);
+  --bs-btn-hover-bg: #26754a;
+  --bs-btn-hover-border-color: #26754a;
+  --bs-btn-active-bg: #26754a;
+  --bs-btn-active-border-color: #26754a;
+  --bs-btn-disabled-bg: var(--serne-success);
+  --bs-btn-disabled-border-color: var(--serne-success);
+  --bs-btn-focus-shadow-rgb: var(--serne-success-rgb);
+}
+
+.btn-outline-danger {
+  --bs-btn-color: var(--serne-danger);
+  --bs-btn-border-color: var(--serne-danger);
+  --bs-btn-hover-bg: var(--serne-danger);
+  --bs-btn-hover-border-color: var(--serne-danger);
+  --bs-btn-active-bg: #a93535;
+  --bs-btn-active-border-color: #a93535;
+  --bs-btn-focus-shadow-rgb: var(--serne-danger-rgb);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--serne-muted);
+  --bs-btn-border-color: var(--serne-border);
+  --bs-btn-hover-color: var(--serne-text);
+  --bs-btn-hover-bg: #eaefed;
+  --bs-btn-hover-border-color: #d3dbd8;
+  --bs-btn-active-color: var(--serne-text);
+  --bs-btn-active-bg: #dfe6e3;
+  --bs-btn-active-border-color: #d3dbd8;
+}
+
+/* ---------- Formularios ---------- */
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: rgba(var(--serne-primary-rgb), 0.6);
+  box-shadow: 0 0 0 0.25rem var(--bs-focus-ring-color);
+}
+
+.form-check-input:checked {
+  background-color: var(--serne-primary);
+  border-color: var(--serne-primary);
+}
+
+.form-label {
+  font-weight: 500;
+}
+
+/* ---------- Cards ---------- */
+.card {
+  --bs-card-border-color: var(--serne-border);
+  --bs-card-cap-bg: var(--serne-surface);
+}
+
+/* ==========================================================
+   Classes do Serne.ai (usar nas telas novas)
+   ========================================================== */
+
+/* Card padrao: borda suave e sombra leve */
+.card-serne {
+  background: var(--serne-surface);
+  border: 1px solid var(--serne-border);
+  border-radius: var(--serne-radius);
+  box-shadow: var(--serne-shadow);
+}
+
+/* Botao principal com mais destaque (chamadas pra acao) */
+.btn-serne {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--serne-primary);
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--serne-primary-dark);
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--serne-primary-dark);
+  --bs-btn-focus-shadow-rgb: var(--serne-primary-rgb);
+  --bs-btn-padding-x: 1.25rem;
+  --bs-btn-padding-y: 0.6rem;
+  box-shadow: 0 2px 8px rgba(var(--serne-primary-rgb), 0.25);
+}
+
+/* Titulo de pagina */
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--serne-text);
+  margin-bottom: 0.25rem;
+}
+
+.page-title + .page-subtitle {
+  color: var(--serne-muted);
+  margin-bottom: 1.5rem;
+}
+
+/* Estado vazio: quando a lista nao tem nada ainda */
+.empty-state {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  color: var(--serne-muted);
+  border: 2px dashed var(--serne-border);
+  border-radius: var(--serne-radius);
+  background: var(--serne-surface);
+}
+
+.empty-state .empty-state-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--serne-primary-soft);
+  color: var(--serne-primary);
+  font-size: 1.5rem;
+}
+
+.empty-state h2,
+.empty-state .empty-state-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--serne-text);
+}
+
+/* Destaque com a cor secundaria (ex.: badge "novo") */
+.text-serne-secondary {
+  color: var(--serne-secondary) !important;
+}
+
+.bg-serne-soft {
+  background-color: var(--serne-primary-soft) !important;
+}
+
+/* ==========================================================
+   Componentes que ja existiam
+   ========================================================== */
 .avatar-sm {
   width: 28px;
   height: 28px;
