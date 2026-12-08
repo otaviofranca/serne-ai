@@ -76,7 +76,7 @@ python manage.py test
 
 Tudo fica na região **us-east-2 (Ohio)**. A conta usa o plano gratuito da AWS, que só libera essa região. Os recursos têm a tag `Projeto=serne`, o que facilita achar (e apagar) tudo depois.
 
-Endereço da aplicação: **http://3.128.74.84**
+Endereço da aplicação: **https://serne-3-128-74-84.sslip.io** (o http e o IP direto redirecionam pra ele)
 
 Prints do console de cada recurso em [`docs/prints/aws/`](docs/prints/aws/).
 
@@ -151,15 +151,31 @@ Ele faz `git pull`, instala as dependências, roda `migrate` e `collectstatic`, 
 
 | O quê | Como |
 |---|---|
-| Site respondendo e banco ok | `curl http://3.128.74.84/health/` deve responder `ok` |
+| Site respondendo e banco ok | `curl https://serne-3-128-74-84.sslip.io/health/` deve responder `ok` |
 | Serviço da aplicação | `systemctl status serne` |
 | Logs da aplicação | `tail -f /var/log/serne/serne.log` (gira em 5 MB) ou `sudo journalctl -u serne -f` |
 | Logs do Nginx | `sudo tail -f /var/log/nginx/error.log` |
 | Avisos de segurança do Django | `cd /srv/serne && .venv/bin/python manage.py check --deploy` |
 
-Os PDFs ficam em `/srv/serne/private_storage` (permissão `700`), fora de qualquer URL do Nginx: `http://3.128.74.84/private_storage/` dá 404 e `/media/` não lista arquivos (403). O download só sai pela view que confere o dono.
+Os PDFs ficam em `/srv/serne/private_storage` (permissão `700`), fora de qualquer URL do Nginx: `/private_storage/` dá 404 e `/media/` não lista arquivos (403). O download só sai pela view que confere o dono.
 
-O `check --deploy` ainda mostra 4 avisos que dependem de HTTPS (cookies seguros, redirecionamento e HSTS). Eles já estão prontos no `settings.py` e ligam com `DJANGO_HTTPS=True` no `.env` quando o Certbot estiver configurado. O aviso do `X_FRAME_OPTIONS` foi silenciado de propósito, porque o visualizador de PDF usa `<iframe>` do próprio site.
+Com o HTTPS ligado (`DJANGO_HTTPS=True`), o `check --deploy` não mostra nenhum aviso. Dois foram silenciados de propósito no `settings.py`: o do `X_FRAME_OPTIONS`, porque o visualizador de PDF usa `<iframe>` do próprio site, e o do HSTS preload, que é para domínios fixos na lista dos navegadores.
+
+### 7. HTTPS
+
+O domínio é o `serne-3-128-74-84.sslip.io`. O [sslip.io](https://sslip.io) é um DNS gratuito que devolve o IP escrito no próprio nome (o `serne-` da frente é só o nome do sistema), então não precisa de cadastro nem de configurar DNS. O certificado é do Let's Encrypt, pedido pelo Certbot.
+
+```bash
+bash /srv/serne/deploy/https.sh serne-3-128-74-84.sslip.io
+```
+
+O script:
+
+1. instala o Certbot e pede o certificado pelo desafio HTTP (porta 80, já aberta no `serne-app`)
+2. troca a configuração do Nginx pelo `deploy/nginx-https.conf`: a porta 80 só redireciona pra HTTPS, e o acesso pelo IP vai pro domínio
+3. coloca o domínio no `DJANGO_ALLOWED_HOSTS` e no `DJANGO_CSRF_TRUSTED_ORIGINS` e liga o `DJANGO_HTTPS=True` no `.env`, o que ativa cookies seguros, redirecionamento pra https e HSTS no Django
+
+O certificado vale 90 dias e o `certbot.timer` renova sozinho. Rodar o `setup.sh` de novo não desfaz o HTTPS.
 
 ## Como contribuir
 
