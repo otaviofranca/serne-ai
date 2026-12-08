@@ -1,4 +1,6 @@
 from django.contrib.auth.decorators import login_required
+from django.db import connection
+from django.http import HttpResponse
 from django.shortcuts import render
 
 
@@ -28,3 +30,17 @@ def csrf_failure(request, reason=""):
     Acontece quando o formulario fica aberto muito tempo ou foi aberto em outra aba.
     """
     return render(request, "csrf_failure.html", status=403)
+
+
+def health(request):
+    """Diz se o site esta de pe. Usado pra checar o servidor depois do deploy.
+
+    Responde "ok" (200) se o Django responde e o banco aceita consulta,
+    ou "erro no banco" (503) se o banco falhar.
+    """
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+    except Exception:
+        return HttpResponse("erro no banco", status=503, content_type="text/plain")
+    return HttpResponse("ok", content_type="text/plain")

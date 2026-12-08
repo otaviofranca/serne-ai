@@ -119,20 +119,47 @@ LLM_TIMEOUT = int(os.getenv("LLM_TIMEOUT", "25"))
 # Segurança
 # SAMEORIGIN permite o <iframe> do visualizador de PDF dentro do próprio site
 X_FRAME_OPTIONS = "SAMEORIGIN"
+# o check --deploy reclama de nao ser DENY, mas o iframe do PDF precisa do SAMEORIGIN
+SILENCED_SYSTEM_CHECKS = ["security.W019"]
 SECURE_CONTENT_TYPE_NOSNIFF = True
-# Ative as linhas abaixo quando o HTTPS (Certbot) estiver configurado:
-# SESSION_COOKIE_SECURE = True
-# CSRF_COOKIE_SECURE = True
-# SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# Com HTTPS (Certbot) configurado, colocar DJANGO_HTTPS=True no .env.
+# Liga cookies seguros, redirecionamento pra https e HSTS (resolve os
+# avisos do "manage.py check --deploy").
+if os.getenv("DJANGO_HTTPS", "False").lower() == "true":
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 60 * 60 * 24 * 30  # 30 dias
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "formatters": {
+        "simples": {"format": "{asctime} {levelname} {name}: {message}", "style": "{"},
+    },
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "simples"}},
     "loggers": {
         "summaries": {"handlers": ["console"], "level": "INFO"},
         "documents": {"handlers": ["console"], "level": "INFO"},
+        "django.request": {"handlers": ["console"], "level": "ERROR", "propagate": False},
     },
 }
+
+# Em produção os logs também vão pra arquivo (DJANGO_LOG_DIR=/var/log/serne no .env).
+# O arquivo gira em 5 MB e guarda os 3 últimos.
+LOG_DIR = os.getenv("DJANGO_LOG_DIR", "")
+if LOG_DIR:
+    LOGGING["handlers"]["arquivo"] = {
+        "class": "logging.handlers.RotatingFileHandler",
+        "filename": os.path.join(LOG_DIR, "serne.log"),
+        "maxBytes": 5 * 1024 * 1024,
+        "backupCount": 3,
+        "formatter": "simples",
+        "encoding": "utf-8",
+    }
+    for logger in LOGGING["loggers"].values():
+        logger["handlers"].append("arquivo")
