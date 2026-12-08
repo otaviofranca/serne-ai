@@ -413,3 +413,343 @@ body {
   font-size: 0.7rem;
   margin-top: 0.3rem;
 }
+
+/* ==========================================================
+   Landing page (core/landing.html)
+   ========================================================== */
+.landing-hero {
+  padding: 2.5rem 0 3.5rem;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: var(--serne-primary-soft);
+  color: var(--serne-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 1.25rem;
+}
+
+.hero-title {
+  font-size: clamp(2rem, 4.5vw, 3rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  margin-bottom: 1rem;
+}
+
+.hero-text {
+  font-size: 1.125rem;
+  color: var(--serne-muted);
+  max-width: 34rem;
+  margin-bottom: 1.75rem;
+}
+
+.hero-facts {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  color: var(--serne-muted);
+  font-size: 0.9rem;
+}
+
+.hero-facts i {
+  color: var(--serne-primary);
+  margin-right: 0.3rem;
+}
+
+/* desenho do PDF virando resumo, feito so com CSS */
+.hero-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem 1rem;
+  border-radius: var(--bs-border-radius-lg);
+  background:
+    radial-gradient(circle at 80% 20%, rgba(var(--serne-secondary-rgb), 0.18), transparent 45%),
+    radial-gradient(circle at 15% 85%, rgba(var(--serne-primary-rgb), 0.16), transparent 50%),
+    var(--serne-surface);
+  border: 1px solid var(--serne-border);
+}
+
+.doc-mock,
+.summary-mock {
+  background: var(--serne-surface);
+  border: 1px solid var(--serne-border);
+  border-radius: var(--serne-radius);
+  box-shadow: var(--serne-shadow);
+  padding: 1rem;
+}
+
+.doc-mock {
+  width: 46%;
+  max-width: 220px;
+}
+
+.summary-mock {
+  position: relative;
+  width: 40%;
+  max-width: 190px;
+  border-color: rgba(var(--serne-primary-rgb), 0.35);
+}
+
+.doc-mock-head,
+.summary-mock-head {
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  color: var(--serne-muted);
+}
+
+.doc-mock-head i {
+  color: var(--serne-danger);
+}
+
+.summary-mock-head {
+  color: var(--serne-primary);
+}
+
+.doc-line,
+.summary-line {
+  height: 7px;
+  border-radius: 4px;
+  margin-bottom: 0.5rem;
+}
+
+.doc-line {
+  background: #e6ebe9;
+}
+
+.summary-line {
+  height: 9px;
+  background: var(--serne-primary);
+  opacity: 0.85;
+}
+
+.summary-line:nth-of-type(3) { opacity: 0.65; }
+.summary-line:nth-of-type(4) { opacity: 0.45; }
+
+.w-90 { width: 90%; }
+.w-85 { width: 85%; }
+.w-60 { width: 60%; }
+
+.summary-dot {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--serne-secondary);
+}
+
+.hero-arrow {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--serne-primary);
+  color: #fff;
+  font-size: 1.2rem;
+}
+
+.landing-section {
+  padding: 2rem 0 3rem;
+}
+
+.section-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-align: center;
+  margin-bottom: 0.25rem;
+}
+
+.section-subtitle {
+  text-align: center;
+  color: var(--serne-muted);
+  margin-bottom: 2rem;
+}
+
+.step-card {
+  position: relative;
+  padding: 1.75rem 1.5rem;
+}
+
+.step-card h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0.75rem 0 0.5rem;
+}
+
+.step-card p {
+  color: var(--serne-muted);
+  margin-bottom: 0;
+}
+
+.step-icon {
+  font-size: 1.6rem;
+  color: var(--serne-primary);
+}
+
+.step-number {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--serne-primary-soft);
+  color: var(--serne-primary);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.cta-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 2rem;
+  margin-bottom: 1rem;
+  background: linear-gradient(120deg, var(--serne-primary-soft), var(--serne-surface) 70%);
+}
+
+.cta-band h2 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.cta-band p {
+  color: var(--serne-muted);
+}
+
+/* ==========================================================
+   Login e cadastro (accounts/login.html e register.html)
+   ========================================================== */
+.auth-card {
+  max-width: 960px;
+  margin: 1rem auto;
+  overflow: hidden;
+}
+
+.auth-form {
+  padding: 2.5rem;
+}
+
+@media (max-width: 575.98px) {
+  .auth-form {
+    padding: 1.5rem;
+  }
+}
+
+.auth-side {
+  align-items: center;
+  padding: 2.5rem;
+  background: var(--serne-primary-soft);
+  border-left: 1px solid var(--serne-border);
+}
+
+.auth-quote {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  margin-bottom: 1.75rem;
+}
+
+.auth-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  color: var(--serne-muted);
+}
+
+.auth-list li + li {
+  margin-top: 0.75rem;
+}
+
+.auth-list i {
+  color: var(--serne-primary);
+  margin-right: 0.5rem;
+}
+
+/* botao do olho fica com a mesma borda do campo */
+.btn-password {
+  border-color: var(--bs-border-color);
+  color: var(--serne-muted);
+}
+
+.btn-password:hover,
+.btn-password:focus {
+  background: var(--serne-bg);
+  border-color: var(--bs-border-color);
+  color: var(--serne-text);
+}
+
+.auth-extra summary {
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--serne-primary);
+}
+
+/* ==========================================================
+   Paginas de erro (404, 403, 500 e CSRF)
+   ========================================================== */
+.error-page {
+  max-width: 32rem;
+  margin: 3rem auto;
+  text-align: center;
+}
+
+.error-icon {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 1.25rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--serne-primary-soft);
+  color: var(--serne-primary);
+  font-size: 2rem;
+}
+
+.error-icon-danger {
+  background: rgba(var(--serne-danger-rgb), 0.1);
+  color: var(--serne-danger);
+}
+
+.error-code {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--serne-muted);
+  margin-bottom: 0.5rem;
+}
+
+.error-title {
+  font-size: clamp(1.6rem, 3.5vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.75rem;
+}
+
+.error-text {
+  color: var(--serne-muted);
+  margin-bottom: 1.75rem;
+}

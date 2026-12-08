@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Sessão expirada{% endblock %}
+{% block content %}
+{% include "partials/error_page.html" with icone="bi-clock-history" titulo="O formulário expirou" texto="Ele ficou aberto muito tempo ou foi aberto em outra aba. Volte, recarregue a página e envie de novo." %}
+{% endblock %}

@@ -2,6 +2,13 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 
 
+def home(request):
+    """Pagina inicial: visitante ve a landing page, quem esta logado ve o dashboard."""
+    if not request.user.is_authenticated:
+        return render(request, "core/landing.html")
+    return dashboard(request)
+
+
 @login_required
 def dashboard(request):
     """Interface principal pós-autenticação (RF-006)."""
@@ -13,3 +20,11 @@ def dashboard(request):
         "recent_summaries": user.summaries.prefetch_related("documents")[:5],
     }
     return render(request, "core/dashboard.html", context)
+
+
+def csrf_failure(request, reason=""):
+    """Pagina amigavel quando o token CSRF falha (CSRF_FAILURE_VIEW no settings).
+
+    Acontece quando o formulario fica aberto muito tempo ou foi aberto em outra aba.
+    """
+    return render(request, "csrf_failure.html", status=403)

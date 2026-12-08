@@ -1,0 +1,23 @@
+{% comment %}
+Um campo das telas de login/cadastro.
+Uso: {% include "accounts/_field.html" with field=form.email %}
+Campos de senha ganham o botao de mostrar/esconder (ver app.js).
+{% endcomment %}
+<div class="mb-3">
+  <label class="form-label" for="{{ field.id_for_label }}">
+    {{ field.label }}{% if not field.field.required %} <span class="text-muted fw-normal small">(opcional)</span>{% endif %}
+  </label>
+  {% if field.field.widget.input_type == "password" %}
+    <div class="input-group has-validation">
+      {{ field }}
+      <button type="button" class="btn btn-outline-secondary btn-password" data-toggle-password="{{ field.id_for_label }}" aria-label="Mostrar senha">
+        <i class="bi bi-eye"></i>
+      </button>
+      {% for error in field.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+    </div>
+  {% else %}
+    {{ field }}
+    {% for error in field.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+  {% endif %}
+  {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+</div>
