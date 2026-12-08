@@ -50,13 +50,36 @@ class RegisterForm(BootstrapFormMixin, UserCreationForm):
 
 
 class ProfileForm(BootstrapFormMixin, forms.ModelForm):
+    remover_avatar = forms.BooleanField(label="Remover a foto atual", required=False)
+
     class Meta:
         model = User
         fields = ["full_name", "email", "avatar", "bio"]
-        widgets = {"bio": forms.Textarea(attrs={"rows": 3})}
+        widgets = {
+            "bio": forms.Textarea(attrs={"rows": 4}),
+            # FileInput simples: o "limpar" do Django vira o checkbox remover_avatar
+            "avatar": forms.FileInput(attrs={"accept": "image/*", "data-avatar-input": ""}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # guarda o arquivo de antes pra apagar do disco se ele for trocado
+        self.avatar_antigo = self.instance.avatar.name if self.instance.avatar else ""
+        self.fields["avatar"].help_text = "JPG ou PNG de até 2 MB."
 
     def clean_avatar(self):
         return validate_avatar(self.cleaned_data.get("avatar"))
 
     def clean_email(self):
         return clean_unique_email(self)
+
+    def save(self, commit=True):
+        if self.cleaned_data.get("remover_avatar") and "avatar" not in self.changed_data:
+            self.instance.avatar = None
+        user = super().save(commit=commit)
+        if commit:
+            avatar_novo = user.avatar.name if user.avatar else ""
+            if self.avatar_antigo and self.avatar_antigo != avatar_novo:
+                # sem isso a foto antiga ficava sobrando em media/avatars/
+                User._meta.get_field("avatar").storage.delete(self.avatar_antigo)
+        return user

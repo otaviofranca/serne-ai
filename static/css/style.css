@@ -922,3 +922,86 @@ body {
   font-size: 0.9rem;
 }
 
+/* ==========================================================
+   Perfil e troca de senha (accounts/profile.html e password_change.html)
+   ========================================================== */
+.profile-card {
+  padding: 2rem 1.5rem 1.5rem;
+  text-align: center;
+}
+
+.profile-avatar {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  font-size: 2.25rem;
+  margin-bottom: 1rem;
+}
+
+.profile-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 0.15rem;
+}
+
+.profile-bio {
+  color: var(--serne-muted);
+  font-size: 0.9rem;
+  margin: 0.75rem 0 0;
+}
+
+.profile-facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 1.5rem 0;
+  padding: 1rem 0;
+  border-top: 1px solid var(--serne-border);
+  border-bottom: 1px solid var(--serne-border);
+}
+
+.profile-facts dt {
+  font-weight: 400;
+  font-size: 0.75rem;
+  color: var(--serne-muted);
+}
+
+.profile-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.avatar-edit {
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+}
+
+.avatar-preview {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  font-size: 1.75rem;
+}
+
+.password-card {
+  max-width: 440px;
+  margin: 1rem auto;
+  padding: 2rem;
+}
+
+.password-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--serne-primary-soft);
+  color: var(--serne-primary);
+  font-size: 1.5rem;
+}
+

@@ -15,7 +15,11 @@ class StyledAuthenticationForm(BootstrapFormMixin, AuthenticationForm):
 
 
 class StyledPasswordChangeForm(BootstrapFormMixin, PasswordChangeForm):
-    pass
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # o texto padrao do Django e uma lista enorme, aqui fica so o resumo
+        self.fields["new_password1"].help_text = "Pelo menos 8 caracteres e não pode ser só números."
+        self.fields["new_password2"].help_text = ""
 
 
 class LoginView(auth_views.LoginView):
@@ -60,4 +64,9 @@ def profile(request):
             return redirect("accounts:profile")
     else:
         form = ProfileForm(instance=request.user)
-    return render(request, "accounts/profile.html", {"form": form})
+    context = {
+        "form": form,
+        "document_count": request.user.documents.count(),
+        "summary_count": request.user.summaries.count(),
+    }
+    return render(request, "accounts/profile.html", context)
