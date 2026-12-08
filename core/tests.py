@@ -7,6 +7,8 @@ from django.urls import reverse
 from django.views.defaults import permission_denied, server_error
 
 from accounts.models import User
+from documents.models import Document
+from summaries.models import Summary
 
 
 class LayoutBaseTests(TestCase):
@@ -135,3 +137,53 @@ class HealthTests(TestCase):
         with patch("core.views.connection.cursor", side_effect=Exception("banco fora")):
             resp = self.client.get("/health/")
         self.assertEqual(resp.status_code, 503)
+
+
+class DashboardTests(TestCase):
+    def setUp(self):
+        self.ana = User.objects.create_user("ana", "ana@x.com", "Senha!2345", full_name="Ana Souza")
+        self.bia = User.objects.create_user("bia", "bia@x.com", "Senha!2345", full_name="Bia Lima")
+
+    def criar_doc(self, dono, nome):
+        return Document.objects.create(owner=dono, original_name=nome, file=f"{nome}", size=1000, page_count=3)
+
+    def criar_resumo(self, dono, doc, ms):
+        resumo = Summary.objects.create(
+            owner=dono, kind=Summary.Kind.SINGLE, content="Resumo", model_name="mock", duration_ms=ms
+        )
+        resumo.documents.add(doc)
+        return resumo
+
+    def test_conta_nova_ve_estado_vazio(self):
+        self.client.force_login(self.ana)
+        resp = self.client.get(reverse("core:dashboard"))
+        self.assertContains(resp, "Envie seu primeiro PDF")
+        self.assertEqual(resp.context["document_count"], 0)
+        self.assertIsNone(resp.context["tempo_medio_s"])
+        self.assertIsNone(resp.context["pct_abaixo_30s"])
+
+    def test_numeros_contam_so_os_dados_do_usuario(self):
+        doc_ana = self.criar_doc(self.ana, "ana.pdf")
+        self.criar_resumo(self.ana, doc_ana, 10_000)
+        self.criar_resumo(self.ana, doc_ana, 40_000)
+        # dados da Bia nao podem entrar nos numeros da Ana
+        doc_bia = self.criar_doc(self.bia, "bia-segredo.pdf")
+        self.criar_doc(self.bia, "bia-outro.pdf")
+        self.criar_resumo(self.bia, doc_bia, 1_000)
+
+        self.client.force_login(self.ana)
+        resp = self.client.get(reverse("core:dashboard"))
+
+        self.assertEqual(resp.context["document_count"], 1)
+        self.assertEqual(resp.context["summary_count"], 2)
+        self.assertEqual(resp.context["tempo_medio_s"], 25.0)
+        self.assertEqual(resp.context["pct_abaixo_30s"], 50)
+        self.assertContains(resp, "ana.pdf")
+        self.assertNotContains(resp, "bia-segredo.pdf")
+        self.assertNotContains(resp, "Envie seu primeiro PDF")
+
+    def test_tem_atalhos_pra_enviar_e_ver_documentos(self):
+        self.client.force_login(self.ana)
+        resp = self.client.get(reverse("core:dashboard"))
+        self.assertContains(resp, f'href="{reverse("documents:upload")}"')
+        self.assertContains(resp, f'href="{reverse("documents:list")}"')

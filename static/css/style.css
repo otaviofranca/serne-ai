@@ -826,3 +826,99 @@ body {
   color: var(--serne-muted);
   margin-bottom: 1.75rem;
 }
+
+/* ==========================================================
+   Dashboard (core/dashboard.html)
+   ========================================================== */
+.stat-card {
+  padding: 1.25rem;
+}
+
+.stat-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--serne-primary-soft);
+  color: var(--serne-primary);
+  font-size: 1.2rem;
+  margin-bottom: 0.75rem;
+}
+
+.stat-label {
+  color: var(--serne-muted);
+  font-size: 0.875rem;
+}
+
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.recent-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--serne-border);
+}
+
+.recent-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.recent-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.recent-list li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.85rem 1.25rem;
+}
+
+.recent-list li + li {
+  border-top: 1px solid var(--serne-border);
+}
+
+.recent-icon {
+  color: var(--serne-primary);
+  font-size: 1.1rem;
+  margin-top: 0.1rem;
+}
+
+.recent-body {
+  min-width: 0;
+}
+
+.recent-name {
+  display: block;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: none;
+}
+
+.recent-name:hover {
+  text-decoration: underline;
+}
+
+.recent-meta {
+  color: var(--serne-muted);
+  font-size: 0.8rem;
+}
+
+.recent-list .recent-empty {
+  color: var(--serne-muted);
+  font-size: 0.9rem;
+}
+
