@@ -15,6 +15,22 @@ document.querySelectorAll("[data-toggle-password]").forEach((btn) => {
   });
 });
 
+// Perfil: mostra a foto escolhida antes de salvar
+const avatarInput = document.querySelector("[data-avatar-input]");
+if (avatarInput) {
+  avatarInput.addEventListener("change", () => {
+    const arquivo = avatarInput.files[0];
+    if (!arquivo || !arquivo.type.startsWith("image/")) return;
+    const antigo = document.querySelector("[data-avatar-preview]");
+    const img = document.createElement("img");
+    img.className = "avatar-preview";
+    img.alt = "Prévia da foto";
+    img.dataset.avatarPreview = "";
+    img.src = URL.createObjectURL(arquivo);
+    antigo.replaceWith(img);
+  });
+}
+
 // Indicador de carregamento: forms com data-loading desabilitam o botão
 // e mostram uma mensagem enquanto o servidor processa (ex.: resumo pelo LLM).
 document.querySelectorAll("form[data-loading]").forEach((form) => {

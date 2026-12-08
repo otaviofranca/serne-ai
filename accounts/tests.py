@@ -1,4 +1,11 @@
-from django.test import TestCase
+import io
+import shutil
+import tempfile
+from pathlib import Path
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
+from PIL import Image
 from django.urls import reverse
 
 from .models import User
@@ -112,3 +119,73 @@ class TelasLoginCadastroTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, "alert-danger")
         self.assertContains(resp, 'value="ana"')
+
+
+def imagem_png(nome="foto.png", cor="red"):
+    buffer = io.BytesIO()
+    Image.new("RGB", (20, 20), cor).save(buffer, "PNG")
+    return SimpleUploadedFile(nome, buffer.getvalue(), content_type="image/png")
+
+
+class PerfilTests(TestCase):
+    def setUp(self):
+        self.media = tempfile.mkdtemp()
+        self.override = override_settings(MEDIA_ROOT=self.media)
+        self.override.enable()
+        self.user = User.objects.create_user("ana", "ana@x.com", "SenhaForte!2026", full_name="Ana Souza")
+        self.client.force_login(self.user)
+
+    def tearDown(self):
+        self.override.disable()
+        shutil.rmtree(self.media, ignore_errors=True)
+
+    def enviar(self, **extra):
+        dados = {"full_name": "Ana Souza", "email": "ana@x.com", "bio": ""}
+        dados.update(extra)
+        return self.client.post(reverse("accounts:profile"), dados)
+
+    def test_trocar_a_foto_apaga_o_arquivo_antigo(self):
+        self.enviar(avatar=imagem_png("primeira.png"))
+        self.user.refresh_from_db()
+        antigo = Path(self.user.avatar.path)
+        self.assertTrue(antigo.exists())
+
+        self.enviar(avatar=imagem_png("segunda.png", "blue"))
+        self.user.refresh_from_db()
+
+        self.assertFalse(antigo.exists())
+        self.assertTrue(Path(self.user.avatar.path).exists())
+
+    def test_remover_a_foto_apaga_o_arquivo(self):
+        self.enviar(avatar=imagem_png())
+        self.user.refresh_from_db()
+        antigo = Path(self.user.avatar.path)
+
+        self.enviar(remover_avatar="on")
+        self.user.refresh_from_db()
+
+        self.assertFalse(self.user.avatar)
+        self.assertFalse(antigo.exists())
+
+    def test_salvar_sem_mexer_na_foto_mantem_o_arquivo(self):
+        self.enviar(avatar=imagem_png())
+        self.user.refresh_from_db()
+        foto = Path(self.user.avatar.path)
+
+        self.enviar(full_name="Ana Lima")
+        self.user.refresh_from_db()
+
+        self.assertEqual(self.user.full_name, "Ana Lima")
+        self.assertTrue(foto.exists())
+
+    def test_perfil_mostra_data_de_cadastro_e_totais(self):
+        resp = self.client.get(reverse("accounts:profile"))
+        self.assertContains(resp, self.user.date_joined.strftime("%d/%m/%Y"))
+        self.assertEqual(resp.context["document_count"], 0)
+        self.assertEqual(resp.context["summary_count"], 0)
+        self.assertContains(resp, "data-avatar-input")
+
+    def test_troca_de_senha_tem_botao_de_mostrar_senha(self):
+        resp = self.client.get(reverse("accounts:password_change"))
+        self.assertContains(resp, 'data-toggle-password="id_old_password"')
+        self.assertContains(resp, 'data-toggle-password="id_new_password1"')
