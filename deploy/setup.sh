@@ -75,7 +75,11 @@ sudo systemctl enable serne
 sudo systemctl restart serne
 
 passo "Nginx"
-sudo cp deploy/nginx.conf /etc/nginx/sites-available/serne
+if sudo grep -q ssl_certificate /etc/nginx/sites-available/serne 2>/dev/null; then
+  echo "HTTPS ja configurado (deploy/https.sh), mantendo a configuracao atual"
+else
+  sudo cp deploy/nginx.conf /etc/nginx/sites-available/serne
+fi
 sudo ln -sf /etc/nginx/sites-available/serne /etc/nginx/sites-enabled/serne
 sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t
@@ -85,7 +89,7 @@ passo "Pronto"
 echo "Servico serne: $(systemctl is-active serne)"
 echo "Nginx:         $(systemctl is-active nginx)"
 sleep 2
-echo "/health:       $(curl -s http://127.0.0.1/health/ || echo sem resposta)"
+echo "/health:       $(curl -s http://127.0.0.1:8000/health/ || echo sem resposta)"
 if [ "$CRIOU_ENV" = 1 ]; then
   echo
   echo "O .env foi criado agora com DEBUG=False, SECRET_KEY nova e o IP da maquina."

@@ -31,4 +31,4 @@ if [ "$status" != "active" ]; then
   echo "O servico nao subiu. Veja o erro com: sudo journalctl -u serne -n 50"
   exit 1
 fi
-echo "/health:       $(curl -s http://127.0.0.1/health/ || echo sem resposta)"
+echo "/health:       $(curl -s http://127.0.0.1:8000/health/ || echo sem resposta)"

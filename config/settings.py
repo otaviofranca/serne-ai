@@ -132,6 +132,11 @@ if os.getenv("DJANGO_HTTPS", "False").lower() == "true":
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = 60 * 60 * 24 * 30  # 30 dias
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    # o /health e chamado direto no Gunicorn pelos scripts de deploy, sem https
+    SECURE_REDIRECT_EXEMPT = [r"^health/$"]
+    # preload e pra lista fixa dos navegadores, nao faz sentido num dominio de trabalho
+    SILENCED_SYSTEM_CHECKS.append("security.W021")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
